@@ -1,0 +1,171 @@
+import { useState } from 'react'
+import { Eye, MoreHorizontal, Pencil, Plus, Search, UserSearch } from 'lucide-react'
+import EmptyState from '@/components/shared/EmptyState'
+import UserAvatar from '@/components/shared/UserAvatar'
+import UserDetailsDialog from '@/components/users/UserDetailsDialog'
+import UserFormDialog from '@/components/users/UserFormDialog'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useApp } from '@/context/app-context'
+import { formatDate } from '@/lib/format'
+import { roleLabels } from '@/lib/task-options'
+import type { Role, User } from '@/types/user'
+
+function UsersPage() {
+  const { currentUser, users, updateUser, toggleUserActive, isLoading } = useApp()
+
+  const [query, setQuery] = useState('')
+  const [formOpen, setFormOpen] = useState(false)
+  const [editingUser, setEditingUser] = useState<User | undefined>()
+  const [detailsUser, setDetailsUser] = useState<User | null>(null)
+
+  const visibleUsers = users.filter((user) =>
+    `${user.name} ${user.email}`.toLowerCase().includes(query.trim().toLowerCase()),
+  )
+
+  const openCreate = () => {
+    setEditingUser(undefined)
+    setFormOpen(true)
+  }
+
+  const openEdit = (user: User) => {
+    setEditingUser(user)
+    setFormOpen(true)
+  }
+
+  const changeRole = (user: User, role: Role) => {
+    updateUser(user.id, { name: user.name, email: user.email, role })
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight">Users</h2>
+          <p className="text-sm text-muted-foreground">Manage accounts, roles and access.</p>
+        </div>
+        <Button onClick={openCreate}>
+          <Plus /> Add user
+        </Button>
+      </div>
+
+      <div className="relative w-full sm:w-72">
+        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder="Search by name or email..."
+          className="pl-8"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+
+      {isLoading ? (
+        <Skeleton className="h-64 w-full" />
+      ) : visibleUsers.length === 0 ? (
+        <EmptyState
+          icon={UserSearch}
+          title="No users found"
+          description="No user matches your search."
+          action={
+            <Button variant="outline" onClick={() => setQuery('')}>
+              Clear search
+            </Button>
+          }
+        />
+      ) : (
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>User</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Joined</TableHead>
+                <TableHead className="w-10" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibleUsers.map((user) => {
+                const isSelf = user.id === currentUser?.id
+                return (
+                  <TableRow key={user.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <UserAvatar user={user} />
+                        <div>
+                          <p className="font-medium">
+                            {user.name} {isSelf && <Badge variant="outline">You</Badge>}
+                          </p>
+                          <p className="text-sm text-muted-foreground">{user.email}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Select value={user.role} onValueChange={(value) => changeRole(user, value as Role)}>
+                        <SelectTrigger size="sm" className="w-28" aria-label={`Role of ${user.name}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(Object.keys(roleLabels) as Role[]).map((role) => (
+                            <SelectItem key={role} value={role}>
+                              {roleLabels[role]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={user.isActive}
+                          disabled={isSelf}
+                          onCheckedChange={() => toggleUserActive(user.id)}
+                          aria-label={`${user.isActive ? 'Deactivate' : 'Activate'} ${user.name}`}
+                        />
+                        <span className="text-sm text-muted-foreground">{user.isActive ? 'Active' : 'Inactive'}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(user.createdAt)}</TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${user.name}`}>
+                            <MoreHorizontal />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onSelect={() => setDetailsUser(user)}>
+                            <Eye /> View details
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => openEdit(user)}>
+                            <Pencil /> Edit
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <UserFormDialog open={formOpen} onOpenChange={setFormOpen} user={editingUser} />
+      <UserDetailsDialog user={detailsUser} onClose={() => setDetailsUser(null)} />
+    </div>
+  )
+}
+
+export default UsersPage
