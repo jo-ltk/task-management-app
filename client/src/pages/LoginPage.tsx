@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { CheckSquare, Eye, EyeOff } from 'lucide-react'
+import { ListTodo, Eye, EyeOff } from 'lucide-react'
 import ForgotPasswordDialog from '@/components/auth/ForgotPasswordDialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -26,6 +26,14 @@ function LoginPage() {
   const [loginError, setLoginError] = useState('')
   const [forgotOpen, setForgotOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+
+  const demoAccounts = [
+    { role: 'Admin', name: 'Mia Torres', email: 'mia@taskflow.dev' },
+    { role: 'User', name: 'Ava Chen', email: 'ava@taskflow.dev' },
+  ]
+  // Demo accounts are intentionally public, so use a safe local demo credential
+  // unless the workspace has configured the seed password explicitly.
+  const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || 'Demo@1234'
 
   if (isCheckingSession) return null
 
@@ -56,18 +64,18 @@ function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="items-center text-center">
-          <div className="mb-2 flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <CheckSquare className="size-5" />
+    <main className="flex min-h-svh items-center justify-center bg-[#FBEFCD] p-4">
+      <Card className="w-full max-w-md border-border/70 bg-[#FFF9EA] shadow-[0_18px_60px_rgb(16_20_10/10%)]">
+        <CardHeader className="items-center gap-1 px-8 pt-9 text-center">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-sm bg-[#10140A] text-[#FBEFCD]">
+            <ListTodo className="size-5" />
           </div>
-          <CardTitle className="text-xl">Sign in to TaskFlow</CardTitle>
-          <CardDescription>Enter your email and password to continue.</CardDescription>
+          <CardTitle className="font-heading text-3xl">Sign in to Task Manager</CardTitle>
+          <CardDescription>Manage projects, assign tasks and track your team’s progress.</CardDescription>
         </CardHeader>
 
         <form onSubmit={handleSubmit} noValidate>
-          <CardContent className="grid gap-4">
+          <CardContent className="grid gap-4 px-8 pb-7">
             {loginError && (
               <Alert variant="destructive">
                 <AlertDescription>{loginError}</AlertDescription>
@@ -130,8 +138,29 @@ function LoginPage() {
           </CardContent>
         </form>
 
-        <CardFooter className="text-sm text-muted-foreground">
-          Accounts are created by an admin. Ask your admin if you cannot sign in.
+        <CardFooter className="flex flex-col items-stretch gap-4 px-8 pb-8 text-sm text-muted-foreground">
+          <p>Accounts are created by an admin. Ask your admin if you cannot sign in.</p>
+          <div className="grid grid-cols-2 gap-2" aria-label="Demo accounts">
+            {demoAccounts.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                onClick={() => {
+                  setEmail(account.email)
+                  setPassword(demoPassword)
+                  setLoginError('')
+                }}
+                className="rounded-sm border border-dashed border-border bg-background/50 p-3 text-left transition-colors hover:border-primary/60 hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-primary"
+                aria-label={`Use ${account.role} demo account, ${account.name}`}
+              >
+                <span className="block text-xs font-semibold text-foreground">{account.role}</span>
+                <span className="mt-0.5 block text-sm text-foreground">{account.name}</span>
+                <span className="mt-1 block break-all text-xs">{account.email}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-xs">Demo workspace with sample data, saved in this browser.</p>
+          <p className="text-xs">Demo accounts are available when demo data is enabled on the server.</p>
         </CardFooter>
       </Card>
 

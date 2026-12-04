@@ -68,20 +68,21 @@ const demoTasks: [project: string, title: string, description: string, status: S
 ];
 
 async function seedDemoData(adminId: string) {
-  if ((await prisma.project.count()) > 0) {
-    console.log("Projects already exist, skipping demo data");
-    return;
-  }
   const passwordHash = await bcrypt.hash(required("SEED_DEMO_PASSWORD"), config.bcryptRounds);
 
   const ids: Record<string, string> = { admin: adminId };
   for (const { key, ...user } of demoUsers) {
     const saved = await prisma.user.upsert({
       where: { email: user.email },
-      update: {},
+      update: { passwordHash, role: user.role, isActive: user.isActive },
       create: { ...user, passwordHash },
     });
     ids[key] = saved.id;
+  }
+
+  if ((await prisma.project.count()) > 0) {
+    console.log("Demo users are ready; projects already exist, skipping demo projects and tasks");
+    return;
   }
 
   const projectIds: Record<string, string> = {};
