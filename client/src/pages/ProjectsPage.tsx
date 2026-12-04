@@ -45,7 +45,7 @@ function ProjectsPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-3xl tracking-tight md:text-4xl">Projects</h2>
+          <h2 className="font-heading text-3xl tracking-tight md:text-4xl">Projects</h2>
           <p className="text-sm text-muted-foreground">
             {isAdmin ? 'All projects in the workspace.' : 'Projects you are a member of.'}
           </p>

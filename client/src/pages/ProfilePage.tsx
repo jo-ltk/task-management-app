@@ -59,7 +59,7 @@ function ProfileContent({ user }: { user: User }) {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h2 className="text-3xl tracking-tight md:text-4xl">Profile</h2>
+        <h2 className="font-heading text-3xl tracking-tight md:text-4xl">Profile</h2>
         <p className="text-sm text-muted-foreground">Your account details.</p>
       </div>
 

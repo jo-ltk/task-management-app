@@ -39,7 +39,7 @@ function DashboardPage() {
     <div className="space-y-7">
       <div>
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Project overview</p>
-        <h2 className="text-3xl tracking-tight md:text-4xl">{project.name}</h2>
+        <h2 className="font-heading text-3xl tracking-tight md:text-4xl">{project.name}</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{project.description}</p>
       </div>
 

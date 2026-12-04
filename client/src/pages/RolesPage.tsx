@@ -19,7 +19,7 @@ function RolesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl tracking-tight md:text-4xl">Roles</h2>
+        <h2 className="font-heading text-3xl tracking-tight md:text-4xl">Roles</h2>
         <p className="text-sm text-muted-foreground">
           Role permissions are fixed. Change a user's role from the Users page.
         </p>

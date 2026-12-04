@@ -60,7 +60,7 @@ function ProjectDetailsPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-3xl tracking-tight md:text-4xl">{project.name}</h2>
+          <h2 className="font-heading text-3xl tracking-tight md:text-4xl">{project.name}</h2>
           <p className="text-sm text-muted-foreground">{project.description || 'No description.'}</p>
           <p className="mt-1 text-xs text-muted-foreground">Created {formatDate(project.createdAt)}</p>
         </div>
