@@ -160,25 +160,25 @@ function LandingPage() {
         </p>
       </section>
 
-      <section id="ideas" className="py-24 sm:py-36">
-        <div className="px-6 sm:px-10 lg:px-12">
-          <p className="mb-5 text-xs uppercase tracking-[0.2em] text-still-terracotta-dark">A simple task workflow</p>
-          <h2 className="mb-14 max-w-5xl font-heading text-6xl leading-[0.95] tracking-tight sm:mb-20 sm:text-8xl lg:text-9xl">From to-do to done</h2>
+      <section id="ideas" className="py-16 sm:py-24 lg:py-36">
+        <div className="px-5 sm:px-10 lg:px-12">
+          <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-still-terracotta-dark sm:mb-5 sm:text-xs">A simple task workflow</p>
+          <h2 className="mb-8 max-w-5xl font-heading text-5xl leading-[0.95] tracking-tight sm:mb-14 sm:text-7xl lg:mb-20 lg:text-9xl">From to-do to done</h2>
         </div>
-        <div className="grid gap-3 md:grid-cols-3 md:items-start">
+        <div className="grid gap-3 px-3 md:grid-cols-3 md:items-start md:px-0">
           {principles.map(({ number, title, description, icon: Icon, surface }, index) => {
             const visible = visibleCards.includes(index)
             return (
               <article
                 key={number}
                 data-principle-card={index}
-                className={`relative flex min-h-[28rem] flex-col justify-between p-7 transition-all duration-700 motion-reduce:transition-none sm:min-h-[34rem] sm:p-10 ${surface} ${index === 1 ? 'md:mt-4' : ''} ${index === 2 ? 'md:mt-8' : ''} ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
+                className={`relative flex flex-col gap-10 p-6 transition-all duration-700 motion-reduce:transition-none sm:gap-12 sm:p-8 md:min-h-[34rem] md:justify-between md:gap-8 md:p-10 ${surface} ${index === 1 ? 'md:mt-4' : ''} ${index === 2 ? 'md:mt-8' : ''} ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
               >
-                <span className="absolute right-7 top-7 grid size-9 place-items-center bg-still-cream/10 text-xs sm:right-10 sm:top-10">{number}</span>
-                <Icon aria-hidden="true" className="size-20 stroke-[1.1] sm:size-28" />
+                <span className="absolute right-6 top-6 grid size-8 place-items-center bg-still-cream/10 text-[10px] sm:right-8 sm:top-8 sm:size-9 sm:text-xs md:right-10 md:top-10">{number}</span>
+                <Icon aria-hidden="true" className="size-16 stroke-[1.1] sm:size-20 md:size-28" />
                 <div>
-                  <h3 className="mb-4 font-heading text-4xl leading-tight sm:text-5xl">{title}</h3>
-                  <p className="max-w-sm text-lg leading-relaxed sm:text-xl">{description}</p>
+                  <h3 className="mb-3 font-heading text-3xl leading-tight sm:mb-4 sm:text-4xl md:text-5xl">{title}</h3>
+                  <p className="max-w-sm text-base leading-relaxed sm:text-lg md:text-xl">{description}</p>
                 </div>
               </article>
             )
