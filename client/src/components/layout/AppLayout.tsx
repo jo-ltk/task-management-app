@@ -20,6 +20,7 @@ function AppLayout() {
   }
 
   if (!currentUser) {
+    if (location.pathname === '/') return <Outlet />
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
 
@@ -28,7 +29,7 @@ function AppLayout() {
       <AppSidebar />
       <SidebarInset>
         <DashboardHeader />
-        <main className="flex-1 space-y-4 p-4 md:p-6">
+        <main className="flex-1 space-y-6 px-4 py-6 md:px-8 md:py-8 lg:px-10">
           {actionError && (
             <Alert variant="destructive" className="flex items-start justify-between gap-2">
               <AlertDescription>{actionError}</AlertDescription>
