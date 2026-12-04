@@ -199,6 +199,48 @@ function LandingPage() {
         </div>
       </section>
 
+      <footer aria-label="Site footer" className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-still-terracotta px-6 pb-6 pt-8 text-still-cream sm:px-10 sm:pb-8 sm:pt-10 lg:px-12">
+        <div className="relative z-10 flex items-start justify-between gap-6">
+          <a href="#top" className="font-heading text-xl tracking-tight text-still-ink sm:text-2xl">TASK MANAGER<span className="ml-2 inline-block size-2 rounded-full bg-studio-blue align-middle" /></a>
+          <button type="button" onClick={openLogin} className="inline-flex items-center gap-2 bg-still-ink px-3 py-2 text-xs font-medium text-still-cream transition-colors hover:bg-still-ink-secondary sm:px-4 sm:text-sm">Sign in <ArrowUpRight className="size-4" /></button>
+        </div>
+
+        <div className="relative z-10 grid gap-9 py-16 sm:grid-cols-2 sm:gap-8 sm:py-20 lg:grid-cols-3 lg:py-24">
+          <div>
+            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">1</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Explore</span></p>
+            <nav aria-label="Explore" className="grid justify-items-start gap-1">
+              <a href="#ideas" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Features</a>
+              <a href="#flow" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">How it works</a>
+              <a href="#studio" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Get started</a>
+            </nav>
+          </div>
+
+          <div>
+            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">2</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Your workspace</span></p>
+            <nav aria-label="Workspace" className="grid justify-items-start gap-1">
+              <button type="button" onClick={openLogin} className="font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Plan tasks</button>
+              <button type="button" onClick={openLogin} className="font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Track progress</button>
+            </nav>
+          </div>
+
+          <div>
+            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">3</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Say hello</span></p>
+            <p className="max-w-sm font-sans text-2xl leading-tight tracking-tight sm:text-3xl">Ready to get your team organized?</p>
+            <button type="button" onClick={openLogin} className="mt-5 inline-flex items-center gap-2 border-b border-still-cream/60 pb-1 text-sm font-medium transition-opacity hover:opacity-70">Open your workspace <ArrowUpRight className="size-4" /></button>
+          </div>
+        </div>
+
+        <div aria-hidden="true" className="pointer-events-none relative left-1/2 w-max -translate-x-1/2 whitespace-nowrap font-heading text-[clamp(5.5rem,20vw,20rem)] leading-[0.72] tracking-[-0.07em] text-still-cream">TASK MANAGER</div>
+
+        <div className="relative z-10 mt-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-still-cream/25 pt-4 text-xs text-still-cream/90 sm:text-sm">
+          <span>© {new Date().getFullYear()} Task Manager</span>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href="#top" className="transition-opacity hover:opacity-70">Back to top</a>
+            <button type="button" onClick={openLogin} className="transition-opacity hover:opacity-70">Sign in</button>
+          </div>
+        </div>
+      </footer>
+
       <Dialog open={loginOpen} onOpenChange={handleLoginOpenChange}>
         <DialogContent className="max-w-md border-0 bg-transparent p-0 shadow-none sm:max-w-md">
           <DialogTitle className="sr-only">Sign in to Task Manager</DialogTitle>
