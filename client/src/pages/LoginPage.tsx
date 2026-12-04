@@ -9,12 +9,11 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useApp } from '@/context/app-context'
+import { errorMessage } from '@/api/client'
 import { isValidEmail } from '@/lib/validation'
 
-const MIN_PASSWORD_LENGTH = 6
-
 function LoginPage() {
-  const { currentUser, login } = useApp()
+  const { currentUser, isCheckingSession, login } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const redirectTo = (location.state as { from?: string } | null)?.from ?? '/'
@@ -26,31 +25,34 @@ function LoginPage() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const [loginError, setLoginError] = useState('')
   const [forgotOpen, setForgotOpen] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  if (isCheckingSession) return null
 
   if (currentUser) {
     return <Navigate to={redirectTo} replace />
   }
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     const nextErrors: typeof errors = {}
 
     if (!isValidEmail(email)) nextErrors.email = 'Enter a valid email address.'
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      nextErrors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
-    }
+    if (!password) nextErrors.password = 'Enter your password.'
 
     setErrors(nextErrors)
     setLoginError('')
     if (Object.keys(nextErrors).length > 0) return
 
-    // Mock sign-in: any password is accepted for an existing active user.
-    const error = login(email, remember)
-    if (error) {
-      setLoginError(error)
-      return
+    setSubmitting(true)
+    try {
+      await login(email, password, remember)
+      navigate(redirectTo, { replace: true })
+    } catch (error) {
+      setLoginError(errorMessage(error))
+    } finally {
+      setSubmitting(false)
     }
-    navigate(redirectTo, { replace: true })
   }
 
   return (
@@ -122,15 +124,14 @@ function LoginPage() {
               <Label htmlFor="remember">Remember me</Label>
             </div>
 
-            <Button type="submit" className="w-full">
-              Sign in
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign in'}
             </Button>
           </CardContent>
         </form>
 
-        <CardFooter className="flex-col items-start gap-1 text-sm text-muted-foreground">
-          <p>Demo accounts (any password, 6+ characters):</p>
-          <p>joel@taskflow.dev (Admin), ava@taskflow.dev (User)</p>
+        <CardFooter className="text-sm text-muted-foreground">
+          Accounts are created by an admin. Ask your admin if you cannot sign in.
         </CardFooter>
       </Card>
 

@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useApp } from '@/context/app-context'
 import type { Task } from '@/types/task'
 
 interface TaskActionsMenuProps {
@@ -15,6 +16,11 @@ interface TaskActionsMenuProps {
 }
 
 function TaskActionsMenu({ task, onEdit, onDelete }: TaskActionsMenuProps) {
+  const { canEditTask, canDeleteTask } = useApp()
+  const canEdit = canEditTask(task)
+  const canDelete = canDeleteTask(task)
+  if (!canEdit && !canDelete) return null
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -28,12 +34,16 @@ function TaskActionsMenu({ task, onEdit, onDelete }: TaskActionsMenuProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
-        <DropdownMenuItem onSelect={() => onEdit(task)}>
-          <Pencil /> Edit
-        </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onSelect={() => onDelete(task)}>
-          <Trash2 /> Delete
-        </DropdownMenuItem>
+        {canEdit && (
+          <DropdownMenuItem onSelect={() => onEdit(task)}>
+            <Pencil /> Edit
+          </DropdownMenuItem>
+        )}
+        {canDelete && (
+          <DropdownMenuItem variant="destructive" onSelect={() => onDelete(task)}>
+            <Trash2 /> Delete
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

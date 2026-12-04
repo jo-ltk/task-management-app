@@ -9,4 +9,9 @@ export interface User {
   createdAt: string
 }
 
-export type UserFormValues = Pick<User, 'name' | 'email' | 'role'>
+export interface UserFormValues {
+  name: string
+  email: string
+  role: Role
+  password: string // required for a new user, empty keeps the current one when editing
+}

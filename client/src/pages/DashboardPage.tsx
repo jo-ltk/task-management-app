@@ -12,7 +12,7 @@ import { formatDate } from '@/lib/format'
 import { statusLabels } from '@/lib/task-options'
 
 function DashboardPage() {
-  const { projects, users, tasks, selectedProjectId, isLoading } = useApp()
+  const { isAdmin, projects, users, tasks, selectedProjectId, isLoading } = useApp()
 
   const project = projects.find((item) => item.id === selectedProjectId)
 
@@ -20,8 +20,8 @@ function DashboardPage() {
     return (
       <EmptyState
         icon={FolderKanban}
-        title="No project selected"
-        description="Create a project to see its overview here."
+        title="No projects yet"
+        description={isAdmin ? 'Create a project to see its overview here.' : 'Ask an admin to add you to a project.'}
         action={
           <Button asChild>
             <Link to="/projects">Go to projects</Link>
@@ -98,7 +98,7 @@ function DashboardPage() {
               </ul>
             )}
             <Button variant="outline" size="sm" className="mt-4" asChild>
-              <Link to={`/projects/${project.id}`}>Manage members</Link>
+              <Link to={`/projects/${project.id}`}>{isAdmin ? 'Manage members' : 'View project'}</Link>
             </Button>
           </CardContent>
         </Card>

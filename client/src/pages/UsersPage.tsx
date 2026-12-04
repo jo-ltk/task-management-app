@@ -23,7 +23,7 @@ import { roleLabels } from '@/lib/task-options'
 import type { Role, User } from '@/types/user'
 
 function UsersPage() {
-  const { currentUser, users, updateUser, toggleUserActive, isLoading } = useApp()
+  const { currentUser, users, changeUserRole, toggleUserActive, isLoading } = useApp()
 
   const [query, setQuery] = useState('')
   const [formOpen, setFormOpen] = useState(false)
@@ -45,7 +45,7 @@ function UsersPage() {
   }
 
   const changeRole = (user: User, role: Role) => {
-    updateUser(user.id, { name: user.name, email: user.email, role })
+    if (role !== user.role) void changeUserRole(user.id, role)
   }
 
   return (
@@ -112,7 +112,11 @@ function UsersPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Select value={user.role} onValueChange={(value) => changeRole(user, value as Role)}>
+                      <Select
+                        value={user.role}
+                        onValueChange={(value) => changeRole(user, value as Role)}
+                        disabled={isSelf}
+                      >
                         <SelectTrigger size="sm" className="w-28" aria-label={`Role of ${user.name}`}>
                           <SelectValue />
                         </SelectTrigger>

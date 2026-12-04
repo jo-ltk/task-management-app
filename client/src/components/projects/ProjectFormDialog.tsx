@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { errorMessage } from '@/api/client'
 import { useApp } from '@/context/app-context'
 import type { Project } from '@/types/project'
 
@@ -34,8 +35,9 @@ function ProjectForm({ project, onDone }: { project?: Project; onDone: () => voi
   const [name, setName] = useState(project?.name ?? '')
   const [description, setDescription] = useState(project?.description ?? '')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (!name.trim()) {
       setError('Project name is required.')
@@ -43,12 +45,19 @@ function ProjectForm({ project, onDone }: { project?: Project; onDone: () => voi
     }
 
     const values = { name: name.trim(), description: description.trim() }
-    if (project) {
-      updateProject(project.id, values)
-    } else {
-      addProject(values)
+    setSaving(true)
+    try {
+      if (project) {
+        await updateProject(project.id, values)
+      } else {
+        await addProject(values)
+      }
+      onDone()
+    } catch (saveError) {
+      setError(errorMessage(saveError))
+    } finally {
+      setSaving(false)
     }
-    onDone()
   }
 
   return (
@@ -82,7 +91,9 @@ function ProjectForm({ project, onDone }: { project?: Project; onDone: () => voi
         <Button type="button" variant="outline" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit">{project ? 'Save changes' : 'Create project'}</Button>
+        <Button type="submit" disabled={saving}>
+          {saving ? 'Saving...' : project ? 'Save changes' : 'Create project'}
+        </Button>
       </DialogFooter>
     </form>
   )

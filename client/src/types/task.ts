@@ -10,7 +10,16 @@ export interface Task {
   priority: TaskPriority
   assigneeId: string | null
   projectId: string
+  createdById: string | null
+  position: number // order inside its status column
   createdAt: string
+  updatedAt: string
 }
 
-export type TaskFormValues = Omit<Task, 'id' | 'createdAt'>
+export type TaskFormValues = Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'assigneeId' | 'projectId'>
+
+export interface TaskPosition {
+  id: string
+  status: TaskStatus
+  position: number
+}

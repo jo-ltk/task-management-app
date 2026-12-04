@@ -14,10 +14,10 @@ interface TaskListTableProps extends TaskHandlers {
 }
 
 function TaskListTable({ tasks, onOpen, onEdit, onDelete }: TaskListTableProps) {
-  const { users, updateTask } = useApp()
+  const { users, changeTaskStatus } = useApp()
 
   const changeStatus = (task: Task, status: TaskStatus) => {
-    updateTask(task.id, { ...task, status })
+    if (status !== task.status) void changeTaskStatus(task.id, status)
   }
 
   return (

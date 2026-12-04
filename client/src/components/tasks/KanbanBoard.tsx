@@ -26,7 +26,7 @@ interface KanbanBoardProps extends TaskHandlers {
 }
 
 function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
-  const { moveTask } = useApp()
+  const { startMove, moveTask, finishMove, cancelMove } = useApp()
   const [activeTask, setActiveTask] = useState<Task | null>(null)
 
   // A small drag distance lets a plain click still open the task.
@@ -38,6 +38,7 @@ function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveTask(tasks.find((task) => task.id === event.active.id) ?? null)
+    startMove(String(event.active.id))
   }
 
   // Move across columns while dragging so the card follows the pointer.
@@ -50,12 +51,15 @@ function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
     }
   }
 
-  // Reorder inside a column once the card is dropped.
+  // Reorder inside a column once the card is dropped, then save the new position.
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveTask(null)
-    if (over && active.id !== over.id) {
-      moveTask(String(active.id), String(over.id))
-    }
+    finishMove(String(active.id), over ? String(over.id) : null)
+  }
+
+  const handleDragCancel = () => {
+    setActiveTask(null)
+    cancelMove()
   }
 
   return (
@@ -65,7 +69,7 @@ function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
-      onDragCancel={() => setActiveTask(null)}
+      onDragCancel={handleDragCancel}
     >
       <div className="grid gap-4 md:grid-cols-3">
         {statuses.map((status) => (

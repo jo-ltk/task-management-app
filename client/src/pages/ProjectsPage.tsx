@@ -19,14 +19,12 @@ import { formatDate } from '@/lib/format'
 import type { Project } from '@/types/project'
 
 function ProjectsPage() {
-  const { currentUser, projects, tasks, selectedProjectId, selectProject, deleteProject, isLoading } = useApp()
+  const { isAdmin, projects, tasks, selectedProjectId, selectProject, deleteProject, isLoading } = useApp()
   const navigate = useNavigate()
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | undefined>()
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null)
-
-  const isAdmin = currentUser?.role === 'admin'
 
   const openCreate = () => {
     setEditingProject(undefined)
@@ -48,11 +46,15 @@ function ProjectsPage() {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
-          <p className="text-sm text-muted-foreground">All projects you can work on.</p>
+          <p className="text-sm text-muted-foreground">
+            {isAdmin ? 'All projects in the workspace.' : 'Projects you are a member of.'}
+          </p>
         </div>
-        <Button onClick={openCreate}>
-          <Plus /> New project
-        </Button>
+        {isAdmin && (
+          <Button onClick={openCreate}>
+            <Plus /> New project
+          </Button>
+        )}
       </div>
 
       {isLoading ? (
@@ -65,11 +67,17 @@ function ProjectsPage() {
         <EmptyState
           icon={FolderKanban}
           title="No projects yet"
-          description="Create your first project to start organizing tasks."
+          description={
+            isAdmin
+              ? 'Create your first project to start organizing tasks.'
+              : 'You are not a member of any project yet. Ask an admin to add you.'
+          }
           action={
-            <Button onClick={openCreate}>
-              <Plus /> New project
-            </Button>
+            isAdmin ? (
+              <Button onClick={openCreate}>
+                <Plus /> New project
+              </Button>
+            ) : undefined
           }
         />
       ) : (
@@ -85,23 +93,23 @@ function ProjectsPage() {
                     <button type="button" className="text-left hover:underline" onClick={() => openProject(project)}>
                       {project.name}
                     </button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${project.name}`}>
-                          <MoreHorizontal />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onSelect={() => openEdit(project)}>
-                          <Pencil /> Edit
-                        </DropdownMenuItem>
-                        {isAdmin && (
+                    {isAdmin && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${project.name}`}>
+                            <MoreHorizontal />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onSelect={() => openEdit(project)}>
+                            <Pencil /> Edit
+                          </DropdownMenuItem>
                           <DropdownMenuItem variant="destructive" onSelect={() => setProjectToDelete(project)}>
                             <Trash2 /> Delete
                           </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </CardTitle>
                   <CardDescription>{project.description || 'No description.'}</CardDescription>
                 </CardHeader>

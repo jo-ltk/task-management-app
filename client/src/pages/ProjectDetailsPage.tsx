@@ -17,7 +17,7 @@ import { roleLabels } from '@/lib/task-options'
 function ProjectDetailsPage() {
   const { projectId } = useParams()
   const navigate = useNavigate()
-  const { currentUser, projects, users, tasks, selectProject, deleteProject, addMember, removeMember } = useApp()
+  const { isAdmin, projects, users, tasks, selectProject, deleteProject, addMember, removeMember } = useApp()
 
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -74,13 +74,15 @@ function ProjectDetailsPage() {
           >
             View tasks
           </Button>
-          <Button variant="outline" onClick={() => setEditOpen(true)}>
-            <Pencil /> Edit
-          </Button>
-          {currentUser?.role === 'admin' && (
-            <Button variant="outline" onClick={() => setDeleteOpen(true)}>
-              <Trash2 /> Delete
-            </Button>
+          {isAdmin && (
+            <>
+              <Button variant="outline" onClick={() => setEditOpen(true)}>
+                <Pencil /> Edit
+              </Button>
+              <Button variant="outline" onClick={() => setDeleteOpen(true)}>
+                <Trash2 /> Delete
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -93,6 +95,7 @@ function ProjectDetailsPage() {
           <CardDescription>{members.length} people can be assigned tasks in this project.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {isAdmin && (
           <div className="flex flex-wrap gap-2">
             <Select value={memberToAdd} onValueChange={setMemberToAdd}>
               <SelectTrigger className="w-full sm:w-64" aria-label="Select a user to add">
@@ -110,6 +113,7 @@ function ProjectDetailsPage() {
               <UserPlus /> Add member
             </Button>
           </div>
+          )}
 
           {members.length === 0 ? (
             <p className="text-sm text-muted-foreground">This project has no members yet.</p>
@@ -126,9 +130,11 @@ function ProjectDetailsPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge variant={member.role === 'admin' ? 'default' : 'secondary'}>{roleLabels[member.role]}</Badge>
-                    <Button variant="ghost" size="sm" onClick={() => removeMember(project.id, member.id)}>
-                      <UserMinus /> Remove
-                    </Button>
+                    {isAdmin && (
+                      <Button variant="ghost" size="sm" onClick={() => removeMember(project.id, member.id)}>
+                        <UserMinus /> Remove
+                      </Button>
+                    )}
                   </div>
                 </li>
               ))}
@@ -144,8 +150,8 @@ function ProjectDetailsPage() {
         title="Delete project?"
         description={`"${project.name}" and all of its tasks will be permanently removed.`}
         confirmLabel="Delete project"
-        onConfirm={() => {
-          deleteProject(project.id)
+        onConfirm={async () => {
+          await deleteProject(project.id)
           navigate('/projects')
         }}
       />

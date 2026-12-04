@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { errorMessage } from '@/api/client'
 import { useApp } from '@/context/app-context'
 import { priorities, priorityLabels, statusLabels, statuses } from '@/lib/task-options'
 import type { Task, TaskPriority, TaskStatus } from '@/types/task'
@@ -48,6 +49,8 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
   const [status, setStatus] = useState<TaskStatus>(task?.status ?? 'todo')
   const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? 'medium')
   const [error, setError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const project = projects.find((item) => item.id === projectId)
   const members = users.filter((user) => project?.memberIds.includes(user.id) && user.isActive)
@@ -61,7 +64,7 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
     }
   }
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (!title.trim()) {
       setError('Title is required.')
@@ -77,16 +80,25 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
       priority,
     }
 
-    if (task) {
-      updateTask(task.id, values)
-    } else {
-      addTask(values)
+    setSaving(true)
+    setSaveError('')
+    try {
+      if (task) {
+        await updateTask(task.id, values)
+      } else {
+        await addTask(values)
+      }
+      onDone()
+    } catch (submitError) {
+      setSaveError(errorMessage(submitError))
+    } finally {
+      setSaving(false)
     }
-    onDone()
   }
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-4">
+      {saveError && <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{saveError}</p>}
       <div className="grid gap-2">
         <Label htmlFor="task-title">Title</Label>
         <Input
@@ -115,7 +127,8 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label>Project</Label>
-          <Select value={projectId} onValueChange={handleProjectChange}>
+          {/* A task cannot be moved to another project once created. */}
+          <Select value={projectId} onValueChange={handleProjectChange} disabled={Boolean(task)}>
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
@@ -183,7 +196,9 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
         <Button type="button" variant="outline" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit">{task ? 'Save changes' : 'Create task'}</Button>
+        <Button type="submit" disabled={saving || !projectId}>
+          {saving ? 'Saving...' : task ? 'Save changes' : 'Create task'}
+        </Button>
       </DialogFooter>
     </form>
   )

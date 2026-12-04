@@ -16,7 +16,7 @@ interface TaskDetailsDialogProps {
 }
 
 function TaskDetailsDialog({ task, onClose, onEdit, onDelete }: TaskDetailsDialogProps) {
-  const { users, projects } = useApp()
+  const { users, projects, canEditTask, canDeleteTask } = useApp()
   const assignee = users.find((user) => user.id === task?.assigneeId)
   const project = projects.find((item) => item.id === task?.projectId)
 
@@ -55,14 +55,20 @@ function TaskDetailsDialog({ task, onClose, onEdit, onDelete }: TaskDetailsDialo
               </div>
             </dl>
 
-            <DialogFooter>
-              <Button variant="outline" onClick={() => onDelete(task)}>
-                <Trash2 /> Delete
-              </Button>
-              <Button onClick={() => onEdit(task)}>
-                <Pencil /> Edit
-              </Button>
-            </DialogFooter>
+            {(canEditTask(task) || canDeleteTask(task)) && (
+              <DialogFooter>
+                {canDeleteTask(task) && (
+                  <Button variant="outline" onClick={() => onDelete(task)}>
+                    <Trash2 /> Delete
+                  </Button>
+                )}
+                {canEditTask(task) && (
+                  <Button onClick={() => onEdit(task)}>
+                    <Pencil /> Edit
+                  </Button>
+                )}
+              </DialogFooter>
+            )}
           </>
         )}
       </DialogContent>

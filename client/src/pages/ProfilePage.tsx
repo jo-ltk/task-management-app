@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { errorMessage } from '@/api/client'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useApp } from '@/context/app-context'
 import { formatDate, getInitials } from '@/lib/format'
 import { roleLabels } from '@/lib/task-options'
 import { isValidEmail } from '@/lib/validation'
-import type { Role, User } from '@/types/user'
+import type { User } from '@/types/user'
 
 function ProfilePage() {
   const { currentUser } = useApp()
@@ -20,13 +21,15 @@ function ProfilePage() {
 }
 
 function ProfileContent({ user }: { user: User }) {
-  const { users, updateUser, switchRole } = useApp()
+  const { users, updateProfile } = useApp()
   const [name, setName] = useState(user.name)
   const [email, setEmail] = useState(user.email)
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({})
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
     const nextErrors: typeof errors = {}
 
@@ -39,10 +42,18 @@ function ProfileContent({ user }: { user: User }) {
 
     setErrors(nextErrors)
     setSaved(false)
+    setSaveError('')
     if (Object.keys(nextErrors).length > 0) return
 
-    updateUser(user.id, { name: name.trim(), email: email.trim(), role: user.role })
-    setSaved(true)
+    setSaving(true)
+    try {
+      await updateProfile({ name: name.trim(), email: email.trim() })
+      setSaved(true)
+    } catch (error) {
+      setSaveError(errorMessage(error))
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -69,6 +80,11 @@ function ProfileContent({ user }: { user: User }) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="grid gap-4">
+            {saveError && (
+              <Alert variant="destructive">
+                <AlertDescription>{saveError}</AlertDescription>
+              </Alert>
+            )}
             <div className="grid gap-2">
               <Label htmlFor="profile-name">Full name</Label>
               <Input id="profile-name" value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(errors.name)} />
@@ -80,35 +96,18 @@ function ProfileContent({ user }: { user: User }) {
               {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
             </div>
             <div className="flex items-center gap-3">
-              <Button type="submit">Save changes</Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : 'Save changes'}
+              </Button>
               {saved && <span className="text-sm text-muted-foreground">Profile updated.</span>}
             </div>
           </form>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Test role</CardTitle>
-          <CardDescription>
-            Prototype only: switch your own role to check which navigation items and actions each role sees.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Select value={user.role} onValueChange={(value) => switchRole(value as Role)}>
-            <SelectTrigger className="w-full sm:w-48" aria-label="Switch role">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.keys(roleLabels) as Role[]).map((role) => (
-                <SelectItem key={role} value={role}>
-                  {roleLabels[role]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </CardContent>
-      </Card>
+      <p className="text-sm text-muted-foreground">
+        Your role and password are managed by an admin.
+      </p>
     </div>
   )
 }
