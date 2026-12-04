@@ -23,7 +23,7 @@ function TaskCard({ task, onOpen, onEdit, onDelete }: TaskCardProps) {
   const assignee = users.find((user) => user.id === task.assigneeId)
 
   return (
-    <Card className="cursor-pointer py-3 transition-colors hover:bg-muted/50" onClick={() => onOpen(task)}>
+    <Card className="cursor-pointer border-border/70 bg-card py-3 shadow-[0_1px_4px_rgb(16_20_10/5%)] transition-colors hover:border-primary/40 hover:bg-card" onClick={() => onOpen(task)}>
       <CardContent className="grid gap-2 px-3">
         <div className="flex items-start justify-between gap-2">
           <h4 className="text-sm leading-snug font-medium">{task.title}</h4>

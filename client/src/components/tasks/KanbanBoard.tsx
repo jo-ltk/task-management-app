@@ -71,7 +71,7 @@ function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 overflow-x-auto pb-2 md:grid-cols-3">
         {statuses.map((status) => (
           <KanbanColumn
             key={status}
@@ -96,9 +96,9 @@ function KanbanColumn({ status, tasks, ...handlers }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: status })
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3">
+    <section className="flex min-w-[17rem] flex-col gap-3 rounded-sm border border-border/70 bg-[#F2E2B6]/55 p-3 md:min-w-0">
       <header className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{statusLabels[status]}</h3>
+        <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.12em]">{statusLabels[status]}</h3>
         <Badge variant="secondary">{tasks.length}</Badge>
       </header>
 

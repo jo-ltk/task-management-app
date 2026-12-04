@@ -59,11 +59,11 @@ function ProfileContent({ user }: { user: User }) {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Profile</h2>
+        <h2 className="text-3xl tracking-tight md:text-4xl">Profile</h2>
         <p className="text-sm text-muted-foreground">Your account details.</p>
       </div>
 
-      <Card>
+      <Card className="border-border/70 shadow-[0_2px_8px_rgb(16_20_10/4%)]">
         <CardHeader>
           <div className="flex items-center gap-4">
             <Avatar className="size-14">

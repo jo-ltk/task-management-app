@@ -19,7 +19,7 @@ function RolesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Roles</h2>
+        <h2 className="text-3xl tracking-tight md:text-4xl">Roles</h2>
         <p className="text-sm text-muted-foreground">
           Role permissions are fixed. Change a user's role from the Users page.
         </p>
@@ -29,7 +29,7 @@ function RolesPage() {
         {roles.map(({ role, description, icon: Icon }) => {
           const members = users.filter((user) => user.role === role)
           return (
-            <Card key={role}>
+            <Card key={role} className="border-border/70 shadow-[0_2px_8px_rgb(16_20_10/4%)]">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Icon className="size-4" /> {roleLabels[role]}
@@ -55,7 +55,7 @@ function RolesPage() {
         })}
       </div>
 
-      <Card>
+      <Card className="border-border/70 shadow-[0_2px_8px_rgb(16_20_10/4%)]">
         <CardHeader>
           <CardTitle>Permission overview</CardTitle>
           <CardDescription>What each role is allowed to do.</CardDescription>

@@ -45,7 +45,7 @@ function ProjectsPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
+          <h2 className="text-3xl tracking-tight md:text-4xl">Projects</h2>
           <p className="text-sm text-muted-foreground">
             {isAdmin ? 'All projects in the workspace.' : 'Projects you are a member of.'}
           </p>
@@ -87,10 +87,10 @@ function ProjectsPage() {
             const completed = projectTasks.filter((task) => task.status === 'completed').length
 
             return (
-              <Card key={project.id}>
+              <Card key={project.id} className="border-border/70 shadow-[0_2px_8px_rgb(16_20_10/4%)] transition-shadow hover:shadow-[0_8px_24px_rgb(16_20_10/8%)]">
                 <CardHeader>
                   <CardTitle className="flex items-start justify-between gap-2">
-                    <button type="button" className="text-left hover:underline" onClick={() => openProject(project)}>
+                    <button type="button" className="font-heading text-xl text-left hover:text-primary" onClick={() => openProject(project)}>
                       {project.name}
                     </button>
                     {isAdmin && (

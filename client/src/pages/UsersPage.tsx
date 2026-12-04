@@ -52,7 +52,7 @@ function UsersPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Users</h2>
+          <h2 className="text-3xl tracking-tight md:text-4xl">Users</h2>
           <p className="text-sm text-muted-foreground">Manage accounts, roles and access.</p>
         </div>
         <Button onClick={openCreate}>
@@ -84,7 +84,7 @@ function UsersPage() {
           }
         />
       ) : (
-        <div className="rounded-lg border">
+        <div className="overflow-x-auto rounded-sm border border-border/70 bg-card shadow-[0_2px_8px_rgb(16_20_10/4%)]">
           <Table>
             <TableHeader>
               <TableRow>

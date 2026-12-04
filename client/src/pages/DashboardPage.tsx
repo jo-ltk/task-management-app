@@ -36,10 +36,11 @@ function DashboardPage() {
   const members = users.filter((user) => project.memberIds.includes(user.id))
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">{project.name}</h2>
-        <p className="text-sm text-muted-foreground">{project.description}</p>
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Project overview</p>
+        <h2 className="text-3xl tracking-tight md:text-4xl">{project.name}</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{project.description}</p>
       </div>
 
       {isLoading ? (
@@ -53,7 +54,7 @@ function DashboardPage() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="border-border/70 shadow-[0_2px_8px_rgb(16_20_10/4%)] lg:col-span-2">
           <CardHeader>
             <CardTitle>Recent tasks</CardTitle>
             <CardDescription>The latest tasks created in this project.</CardDescription>
@@ -62,9 +63,9 @@ function DashboardPage() {
             {recentTasks.length === 0 ? (
               <p className="text-sm text-muted-foreground">No tasks yet.</p>
             ) : (
-              <ul className="divide-y">
+              <ul className="divide-y divide-border/70">
                 {recentTasks.map((task) => (
-                  <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                     <div>
                       <p className="text-sm font-medium">{task.title}</p>
                       <p className="text-xs text-muted-foreground">Created {formatDate(task.createdAt)}</p>
@@ -80,7 +81,7 @@ function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-border/70 shadow-[0_2px_8px_rgb(16_20_10/4%)]">
           <CardHeader>
             <CardTitle>Team</CardTitle>
             <CardDescription>{members.length} members</CardDescription>

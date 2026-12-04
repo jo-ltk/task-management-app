@@ -20,13 +20,13 @@ function DashboardHeader() {
   }
 
   return (
-    <header className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+    <header className="flex flex-wrap items-center gap-3 border-b border-border/70 bg-[#FFF9EA]/80 px-4 py-3 backdrop-blur-sm md:px-8">
       <SidebarTrigger />
       <Separator orientation="vertical" className="h-6" />
 
       <div className="mr-auto">
-        <h1 className="text-lg leading-tight font-semibold">Welcome back, {currentUser?.name.split(' ')[0]}</h1>
-        <p className="text-sm text-muted-foreground">Here's what's happening with your projects.</p>
+        <h1 className="font-heading text-xl leading-tight md:text-2xl">Welcome back, {currentUser?.name.split(' ')[0]}</h1>
+        <p className="text-xs text-muted-foreground md:text-sm">Here's what's happening with your projects.</p>
       </div>
 
       <Select value={selectedProjectId} onValueChange={selectProject} disabled={projects.length === 0}>
@@ -42,7 +42,7 @@ function DashboardHeader() {
         </SelectContent>
       </Select>
 
-      <div className="relative w-full sm:w-64">
+      <div className="relative order-last w-full sm:order-none sm:w-52 lg:w-64">
         <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search tasks..."

@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { CheckSquare, FolderKanban, LayoutDashboard, ListTodo, Shield, Users, type LucideIcon } from 'lucide-react'
+import { FolderKanban, LayoutDashboard, ListTodo, Shield, Users, type LucideIcon } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -57,15 +57,15 @@ function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="px-4 py-5">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" tooltip="TaskFlow" asChild>
               <NavLink to="/" onClick={() => setOpenMobile(false)}>
-                <div className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                  <CheckSquare className="size-4" />
+                <div className="flex size-8 items-center justify-center rounded-sm bg-[#B4734A] text-[#FFF9EA]">
+                  <ListTodo className="size-4" />
                 </div>
-                <span className="font-semibold">TaskFlow</span>
+                <span className="font-heading text-xl">Task Manager</span>
               </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -73,12 +73,13 @@ function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup className="px-3 pt-5">
+          <SidebarGroupLabel className="px-3 text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/45">Workspace</SidebarGroupLabel>
           <SidebarGroupContent>{renderItems(mainItems)}</SidebarGroupContent>
         </SidebarGroup>
 
         {currentUser?.role === 'admin' && (
-          <SidebarGroup>
+          <SidebarGroup className="px-3 pt-5">
             <SidebarGroupLabel>Administration</SidebarGroupLabel>
             <SidebarGroupContent>{renderItems(adminItems)}</SidebarGroupContent>
           </SidebarGroup>

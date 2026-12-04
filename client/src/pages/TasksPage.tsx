@@ -119,7 +119,7 @@ function TasksPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Tasks</h2>
+          <h2 className="text-3xl tracking-tight md:text-4xl">Tasks</h2>
           <p className="text-sm text-muted-foreground">{project.name}</p>
         </div>
         <Button onClick={openCreate}>
