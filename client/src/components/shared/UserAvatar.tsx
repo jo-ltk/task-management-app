@@ -9,11 +9,11 @@ interface UserAvatarProps {
 
 function UserAvatar({ user, showName = false }: UserAvatarProps) {
   return (
-    <span className="flex items-center gap-2">
-      <Avatar className="size-6">
+    <span className="flex min-w-0 items-center gap-2">
+      <Avatar className="size-6 shrink-0">
         <AvatarFallback className="text-xs">{getInitials(user.name)}</AvatarFallback>
       </Avatar>
-      {showName && <span className="truncate text-sm">{user.name}</span>}
+      {showName && <span className="min-w-0 truncate text-sm">{user.name}</span>}
     </span>
   )
 }

@@ -17,9 +17,9 @@ function TaskFiltersBar({ filters, onChange, members, showStatus }: TaskFiltersB
   const isFiltered = filters.assigneeId !== 'all' || filters.priority !== 'all' || (showStatus && filters.status !== 'all')
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
       <Select value={filters.assigneeId} onValueChange={(assigneeId) => onChange({ ...filters, assigneeId })}>
-        <SelectTrigger className="w-40" aria-label="Filter by assignee">
+        <SelectTrigger className="w-full sm:w-40" aria-label="Filter by assignee">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -37,7 +37,7 @@ function TaskFiltersBar({ filters, onChange, members, showStatus }: TaskFiltersB
         value={filters.priority}
         onValueChange={(priority) => onChange({ ...filters, priority: priority as TaskPriority | 'all' })}
       >
-        <SelectTrigger className="w-36" aria-label="Filter by priority">
+        <SelectTrigger className="w-full sm:w-36" aria-label="Filter by priority">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -55,7 +55,7 @@ function TaskFiltersBar({ filters, onChange, members, showStatus }: TaskFiltersB
           value={filters.status}
           onValueChange={(status) => onChange({ ...filters, status: status as TaskStatus | 'all' })}
         >
-          <SelectTrigger className="w-36" aria-label="Filter by status">
+          <SelectTrigger className="w-full sm:w-36" aria-label="Filter by status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -70,7 +70,7 @@ function TaskFiltersBar({ filters, onChange, members, showStatus }: TaskFiltersB
       )}
 
       <Select value={filters.sortBy} onValueChange={(sortBy) => onChange({ ...filters, sortBy: sortBy as TaskFilters['sortBy'] })}>
-        <SelectTrigger className="w-36" aria-label="Sort tasks by"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="w-full sm:w-36" aria-label="Sort tasks by"><SelectValue /></SelectTrigger>
         <SelectContent>
           <SelectItem value="position">Board order</SelectItem>
           <SelectItem value="dueDate">Due date</SelectItem>
@@ -80,12 +80,12 @@ function TaskFiltersBar({ filters, onChange, members, showStatus }: TaskFiltersB
         </SelectContent>
       </Select>
       <Select value={filters.sortDirection} onValueChange={(sortDirection) => onChange({ ...filters, sortDirection: sortDirection as TaskFilters['sortDirection'] })}>
-        <SelectTrigger className="w-32" aria-label="Sort direction"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="w-full sm:w-32" aria-label="Sort direction"><SelectValue /></SelectTrigger>
         <SelectContent><SelectItem value="asc">Ascending</SelectItem><SelectItem value="desc">Descending</SelectItem></SelectContent>
       </Select>
 
       {isFiltered && (
-        <Button variant="ghost" size="sm" onClick={() => onChange(emptyFilters)}>
+        <Button className="col-span-2 justify-self-start sm:col-auto" variant="ghost" size="sm" onClick={() => onChange(emptyFilters)}>
           <X /> Clear filters
         </Button>
       )}

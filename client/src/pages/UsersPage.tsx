@@ -84,7 +84,57 @@ function UsersPage() {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-sm border border-border/70 bg-card shadow-[0_2px_8px_rgb(16_20_10/4%)]">
+        <>
+        <ul className="grid gap-3 md:hidden">
+          {visibleUsers.map((user) => {
+            const isSelf = user.id === currentUser?.id
+            return (
+              <li key={user.id}>
+                <article className="min-w-0 rounded-lg border border-still-ink/10 bg-still-paper p-3 shadow-[0_2px_8px_rgb(16_20_10/4%)]">
+                  <div className="flex min-w-0 items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <UserAvatar user={user} />
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-medium">{user.name} {isSelf && <Badge variant="outline">You</Badge>}</p>
+                        <p className="break-all text-xs text-muted-foreground">{user.email}</p>
+                      </div>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${user.name}`}><MoreHorizontal /></Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => setDetailsUser(user)}><Eye /> View details</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => openEdit(user)}><Pencil /> Edit</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-still-ink/10 pt-3">
+                    <div className="min-w-0">
+                      <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Role</p>
+                      <Select value={user.role} onValueChange={(value) => changeRole(user, value as Role)} disabled={isSelf}>
+                        <SelectTrigger size="sm" className="w-full" aria-label={`Role of ${user.name}`}><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {(Object.keys(roleLabels) as Role[]).map((role) => <SelectItem key={role} value={role}>{roleLabels[role]}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Account</p>
+                      <div className="flex h-8 items-center gap-2">
+                        <Switch checked={user.isActive} disabled={isSelf} onCheckedChange={() => toggleUserActive(user.id)} aria-label={`${user.isActive ? 'Deactivate' : 'Activate'} ${user.name}`} />
+                        <span className="text-xs text-muted-foreground">{user.isActive ? 'Active' : 'Inactive'}</span>
+                      </div>
+                    </div>
+                    <p className="col-span-2 text-xs text-muted-foreground">Joined {formatDate(user.createdAt)}</p>
+                  </div>
+                </article>
+              </li>
+            )
+          })}
+        </ul>
+
+        <div className="hidden overflow-x-auto rounded-sm border border-border/70 bg-card shadow-[0_2px_8px_rgb(16_20_10/4%)] md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -164,6 +214,7 @@ function UsersPage() {
             </TableBody>
           </Table>
         </div>
+        </>
       )}
 
       <UserFormDialog open={formOpen} onOpenChange={setFormOpen} user={editingUser} />

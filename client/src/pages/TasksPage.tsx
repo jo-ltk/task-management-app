@@ -127,7 +127,7 @@ function TasksPage() {
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs value={view} onValueChange={(value) => setView(value as View)}>
           <TabsList>
             <TabsTrigger value="board">Board</TabsTrigger>
@@ -138,7 +138,7 @@ function TasksPage() {
       </div>
 
       {search && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           Showing results for "{search}"
           <Button variant="ghost" size="xs" onClick={() => setSearch('')}>
             <X /> Clear

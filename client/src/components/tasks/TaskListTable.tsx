@@ -21,7 +21,60 @@ function TaskListTable({ tasks, onOpen, onEdit, onDelete }: TaskListTableProps) 
   }
 
   return (
-    <div className="rounded-lg border">
+    <div className="space-y-3 md:rounded-lg md:border">
+      <ul className="grid gap-3 md:hidden">
+        {tasks.map((task) => {
+          const assignee = users.find((user) => user.id === task.assigneeId)
+          return (
+            <li key={task.id}>
+              <article className="min-w-0 rounded-lg border border-still-ink/10 bg-still-paper p-3 shadow-[0_2px_8px_rgb(16_20_10/4%)]">
+                <div className="flex min-w-0 items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <button type="button" className="block max-w-full break-words text-left text-sm font-medium hover:underline" onClick={() => onOpen(task)}>
+                      {task.title}
+                    </button>
+                    {task.description && <p className="mt-1 line-clamp-2 break-words text-xs text-muted-foreground">{task.description}</p>}
+                  </div>
+                  <TaskActionsMenu task={task} onEdit={onEdit} onDelete={onDelete} />
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="min-w-0">
+                    <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Status</p>
+                    <Select value={task.status} onValueChange={(value) => changeStatus(task, value as TaskStatus)}>
+                      <SelectTrigger size="sm" className="w-full" aria-label={`Status of ${task.title}`}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {statuses.map((status) => (
+                          <SelectItem key={status} value={status}>{statusLabels[status]}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Priority</p>
+                    <Badge variant={priorityBadgeVariant[task.priority]}>{priorityLabels[task.priority]}</Badge>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid min-w-0 grid-cols-2 gap-3 border-t border-still-ink/10 pt-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Assignee</p>
+                    {assignee ? <UserAvatar user={assignee} showName /> : <span className="text-muted-foreground">Unassigned</span>}
+                  </div>
+                  <div className="min-w-0 text-right">
+                    <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">Due date</p>
+                    <span className="text-muted-foreground">{task.dueDate ? formatDate(task.dueDate) : 'No due date'}</span>
+                  </div>
+                </div>
+              </article>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto md:block">
       <Table>
         <TableHeader>
           <TableRow>
@@ -79,6 +132,7 @@ function TaskListTable({ tasks, onOpen, onEdit, onDelete }: TaskListTableProps) 
           })}
         </TableBody>
       </Table>
+      </div>
     </div>
   )
 }

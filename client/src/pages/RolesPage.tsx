@@ -61,6 +61,23 @@ function RolesPage() {
           <CardDescription>What each role is allowed to do.</CardDescription>
         </CardHeader>
         <CardContent>
+          <ul className="grid gap-3 md:hidden">
+            {permissions.map((permission) => (
+              <li key={permission.name} className="rounded-md border border-still-ink/10 bg-still-paper p-3">
+                <p className="text-sm font-medium">{permission.name}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{permission.description}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-still-ink/10 pt-3">
+                  {roles.map(({ role }) => (
+                    <div key={role} className="flex items-center gap-2 text-xs">
+                      {permission.roles.includes(role) ? <Check className="size-4 text-still-moss" aria-label="Allowed" /> : <Minus className="size-4 text-muted-foreground" aria-label="Not allowed" />}
+                      <span>{roleLabels[role]}</span>
+                    </div>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -92,6 +109,7 @@ function RolesPage() {
               ))}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>
