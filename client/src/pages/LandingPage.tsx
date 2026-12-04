@@ -199,6 +199,28 @@ function LandingPage() {
         </div>
       </section>
 
+      <section id="team" className="grid min-h-screen grid-cols-1 bg-still-cream text-still-ink lg:grid-cols-2">
+        <h2 className="order-1 px-5 pt-8 font-heading text-4xl leading-none tracking-tight sm:px-10 sm:text-5xl lg:hidden">Meet the project manager</h2>
+        <figure className="relative order-2 mx-5 mt-5 aspect-[4/3] overflow-hidden bg-still-sand sm:mx-10 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:aspect-auto lg:min-h-screen">
+          <img
+            src="/images/project-manager-cat.webp"
+            alt="A very serious tabby cat in a suit working at a laptop."
+            className="size-full object-cover"
+            loading="lazy"
+          />
+          <figcaption className="absolute bottom-3 right-3 bg-still-ink/75 px-2 py-1 text-[10px] text-still-cream backdrop-blur-sm sm:bottom-5 sm:right-5 sm:text-xs">
+            <a href="https://easy-peasy.ai/ai-image-generator/images/professional-cat-working-laptop-office" target="_blank" rel="noreferrer" className="underline underline-offset-2">Image credit: Easy-Peasy.AI</a>
+          </figcaption>
+        </figure>
+        <div className="order-3 flex flex-col justify-end px-5 py-10 sm:px-10 sm:py-14 lg:col-start-1 lg:row-start-1 lg:px-12 lg:py-16">
+          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-still-terracotta-dark sm:text-xs">Team HQ · probably on a snack break</p>
+          <h2 className="hidden max-w-xl font-heading text-5xl leading-[0.98] tracking-tight lg:mb-6 lg:block xl:text-7xl">Big plans.<br />Tiny paws.</h2>
+          <p className="max-w-2xl text-xl leading-snug tracking-tight sm:text-2xl lg:text-3xl">Meet the manager who judges every task title, naps through stand-up, and still somehow has fewer overdue tasks than the rest of us.</p>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-still-muted sm:text-base">The secret? Keep the board simple, assign a human, and never schedule a meeting before breakfast.</p>
+          <button type="button" onClick={openLogin} className="mt-7 inline-flex min-h-11 w-fit items-center gap-2 bg-still-ink px-4 py-3 text-sm font-medium text-still-cream transition-colors hover:bg-still-terracotta-dark">Give the cat a task <ArrowUpRight className="size-4" /></button>
+        </div>
+      </section>
+
       <footer aria-label="Site footer" className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-still-terracotta px-6 pb-6 pt-8 text-still-cream sm:px-10 sm:pb-8 sm:pt-10 lg:px-12">
         <div className="relative z-10 flex items-start justify-between gap-6">
           <a href="#top" className="font-heading text-xl tracking-tight text-still-ink sm:text-2xl">TASK MANAGER<span className="ml-2 inline-block size-2 rounded-full bg-studio-blue align-middle" /></a>
