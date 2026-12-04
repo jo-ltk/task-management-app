@@ -249,7 +249,12 @@ function LandingPage() {
           </div>
         </div>
 
-        <div aria-hidden="true" className="pointer-events-none relative left-1/2 w-max -translate-x-1/2 whitespace-nowrap font-heading text-[clamp(5.5rem,20vw,20rem)] leading-[0.72] tracking-[-0.07em] text-still-cream">TASK MANAGER</div>
+        <div className="pointer-events-none relative w-full overflow-hidden" aria-hidden="true">
+          <div className="flex w-max animate-marquee whitespace-nowrap font-heading text-[clamp(5.5rem,20vw,20rem)] leading-[0.72] tracking-[-0.07em] text-still-cream motion-reduce:animate-none">
+            <span className="pr-[0.25em]">TASK MANAGER</span>
+            <span className="pr-[0.25em]">TASK MANAGER</span>
+          </div>
+        </div>
 
         <div className="relative z-10 mt-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-still-cream/25 pt-4 text-xs text-still-cream/90 sm:text-sm">
           <span>© {new Date().getFullYear()} Task Manager</span>

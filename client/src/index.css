@@ -7,6 +7,7 @@
 @theme inline {
   --font-heading: 'Geist Serif', Georgia, serif;
   --font-sans: 'Inter Tight', 'Inter Variable', sans-serif;
+  --animate-marquee: marquee 24s linear infinite;
   --color-still-cream: var(--still-cream);
   --color-still-sand: var(--still-sand);
   --color-still-paper: var(--still-paper);
@@ -57,6 +58,10 @@
   --radius-md: calc(var(--radius) * 0.7);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.2);
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
 }
 
 :root {
