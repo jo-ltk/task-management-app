@@ -84,6 +84,7 @@ model Task {
   createdById  String?      @map("created_by") @db.Uuid
   status       TaskStatus   @default(todo)
   priority     TaskPriority @default(medium)
+  dueDate      DateTime?    @map("due_date") @db.Date
   // Zero-based order inside a (project, status) column.
   position     Int
   createdAt    DateTime     @default(now()) @map("created_at")

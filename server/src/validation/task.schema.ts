@@ -4,6 +4,7 @@ import { idSchema, taskPrioritySchema, taskStatusSchema } from "./common";
 const titleSchema = z.string().trim().min(1, "Title is required").max(200);
 const descriptionSchema = z.string().trim().max(5000);
 const assigneeSchema = idSchema.nullable();
+const dueDateSchema = z.iso.date().nullable();
 
 export const createTaskSchema = z.strictObject({
   title: titleSchema,
@@ -11,6 +12,7 @@ export const createTaskSchema = z.strictObject({
   projectId: idSchema,
   status: taskStatusSchema.default("todo"),
   priority: taskPrioritySchema.default("medium"),
+  dueDate: dueDateSchema.default(null),
   assigneeId: assigneeSchema.default(null),
 });
 
@@ -20,6 +22,7 @@ export const updateTaskSchema = z
     description: descriptionSchema.optional(),
     status: taskStatusSchema.optional(),
     priority: taskPrioritySchema.optional(),
+    dueDate: dueDateSchema.optional(),
     assigneeId: assigneeSchema.optional(),
   })
   .refine((value) => Object.keys(value).length > 0, { message: "Nothing to update" });

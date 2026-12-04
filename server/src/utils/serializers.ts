@@ -55,6 +55,7 @@ export function toTaskDto(task: Task): TaskDto {
     description: task.description,
     status: toApiStatus(task.status),
     priority: task.priority,
+    dueDate: task.dueDate?.toISOString().slice(0, 10) ?? null,
     assigneeId: task.assignedToId,
     projectId: task.projectId,
     createdById: task.createdById,

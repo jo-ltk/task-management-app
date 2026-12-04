@@ -96,6 +96,7 @@ export async function createTask(
     projectId: string;
     status: TaskStatus;
     priority: TaskPriority;
+    dueDate: string | null;
     assigneeId: string | null;
   },
 ): Promise<TaskDto> {
@@ -112,6 +113,7 @@ export async function createTask(
         projectId: input.projectId,
         status,
         priority: input.priority,
+        dueDate: input.dueDate ? new Date(`${input.dueDate}T00:00:00.000Z`) : null,
         assignedToId: input.assigneeId,
         createdById: user.id,
         position: await nextPosition(tx, input.projectId, status),
@@ -130,6 +132,7 @@ interface TaskChanges {
   description?: string;
   status?: TaskStatus;
   priority?: TaskPriority;
+  dueDate?: string | null;
   assigneeId?: string | null;
 }
 
@@ -161,6 +164,9 @@ async function applyTaskChanges(task: Task, changes: TaskChanges): Promise<TaskD
         title: changes.title,
         description: changes.description,
         priority: changes.priority,
+        ...(changes.dueDate !== undefined && {
+          dueDate: changes.dueDate ? new Date(`${changes.dueDate}T00:00:00.000Z`) : null,
+        }),
         ...(assigneeChanged && { assignedToId: changes.assigneeId }),
       },
     });

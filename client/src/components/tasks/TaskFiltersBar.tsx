@@ -69,6 +69,21 @@ function TaskFiltersBar({ filters, onChange, members, showStatus }: TaskFiltersB
         </Select>
       )}
 
+      <Select value={filters.sortBy} onValueChange={(sortBy) => onChange({ ...filters, sortBy: sortBy as TaskFilters['sortBy'] })}>
+        <SelectTrigger className="w-36" aria-label="Sort tasks by"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="position">Board order</SelectItem>
+          <SelectItem value="dueDate">Due date</SelectItem>
+          <SelectItem value="priority">Priority</SelectItem>
+          <SelectItem value="createdAt">Created date</SelectItem>
+          <SelectItem value="title">Title</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select value={filters.sortDirection} onValueChange={(sortDirection) => onChange({ ...filters, sortDirection: sortDirection as TaskFilters['sortDirection'] })}>
+        <SelectTrigger className="w-32" aria-label="Sort direction"><SelectValue /></SelectTrigger>
+        <SelectContent><SelectItem value="asc">Ascending</SelectItem><SelectItem value="desc">Descending</SelectItem></SelectContent>
+      </Select>
+
       {isFiltered && (
         <Button variant="ghost" size="sm" onClick={() => onChange(emptyFilters)}>
           <X /> Clear filters

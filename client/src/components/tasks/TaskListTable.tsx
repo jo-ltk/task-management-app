@@ -30,6 +30,7 @@ function TaskListTable({ tasks, onOpen, onEdit, onDelete }: TaskListTableProps) 
             <TableHead>Priority</TableHead>
             <TableHead>Assignee</TableHead>
             <TableHead>Created</TableHead>
+            <TableHead>Due date</TableHead>
             <TableHead className="w-10" />
           </TableRow>
         </TableHeader>
@@ -69,6 +70,7 @@ function TaskListTable({ tasks, onOpen, onEdit, onDelete }: TaskListTableProps) 
                   )}
                 </TableCell>
                 <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(task.createdAt)}</TableCell>
+                <TableCell className="whitespace-nowrap text-muted-foreground">{task.dueDate ? formatDate(task.dueDate) : '—'}</TableCell>
                 <TableCell>
                   <TaskActionsMenu task={task} onEdit={onEdit} onDelete={onDelete} />
                 </TableCell>

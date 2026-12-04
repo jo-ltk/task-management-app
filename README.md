@@ -80,6 +80,7 @@ The app runs on `http://localhost:5173`. Requests to `/api` and the Socket.IO co
 Sign in with the admin account from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`. The admin can
 then create users, projects and members from the app. Board changes made by other users show
 up live, and the bell menu shows notifications for new tasks, assignments and project changes.
+Tasks support optional due dates and sorting by due date, priority, created date, or title.
 
 Frontend structure (`client/src`): `api/` (one module per resource), `context/AppProvider.tsx`
 (session, data loading, Socket.IO), `pages/`, `components/`, `lib/`, `types/`.

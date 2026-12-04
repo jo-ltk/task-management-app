@@ -54,6 +54,7 @@ CREATE TABLE "tasks" (
     "created_by" UUID,
     "status" "TaskStatus" NOT NULL DEFAULT 'todo',
     "priority" "TaskPriority" NOT NULL DEFAULT 'medium',
+    "due_date" DATE,
     "position" INTEGER NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,

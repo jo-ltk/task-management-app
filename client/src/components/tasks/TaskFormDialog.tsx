@@ -48,6 +48,7 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
   const [assigneeId, setAssigneeId] = useState(task?.assigneeId ?? 'unassigned')
   const [status, setStatus] = useState<TaskStatus>(task?.status ?? 'todo')
   const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? 'medium')
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? '')
   const [error, setError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -78,6 +79,7 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
       assigneeId: assigneeId === 'unassigned' ? null : assigneeId,
       status,
       priority,
+      dueDate: dueDate || null,
     }
 
     setSaving(true)
@@ -125,6 +127,10 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <Label htmlFor="task-due-date">Due date</Label>
+          <Input id="task-due-date" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
+        </div>
         <div className="grid gap-2">
           <Label>Project</Label>
           {/* A task cannot be moved to another project once created. */}

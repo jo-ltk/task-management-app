@@ -40,6 +40,7 @@ export interface TaskDto {
   description: string;
   status: TaskStatus;
   priority: TaskPriority;
+  dueDate: string | null;
   assigneeId: string | null;
   projectId: string;
   createdById: string | null;

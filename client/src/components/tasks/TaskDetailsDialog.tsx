@@ -50,6 +50,10 @@ function TaskDetailsDialog({ task, onClose, onEdit, onDelete }: TaskDetailsDialo
                 <dd>{assignee ? <UserAvatar user={assignee} showName /> : 'Unassigned'}</dd>
               </div>
               <div className="grid gap-1">
+                <dt className="text-muted-foreground">Due date</dt>
+                <dd>{task.dueDate ? formatDate(task.dueDate) : 'Not set'}</dd>
+              </div>
+              <div className="grid gap-1">
                 <dt className="text-muted-foreground">Created</dt>
                 <dd>{formatDate(task.createdAt)}</dd>
               </div>

@@ -44,7 +44,7 @@ interface User { id; name; email; role: Role; isActive: boolean; createdAt; upda
 interface Project { id; name; description; memberIds: string[]; createdById: string | null; createdAt; updatedAt }
 interface ProjectMember { id /* user id */; name; email; role: Role; isActive: boolean; joinedAt }
 interface Task {
-  id; title; description; status: TaskStatus; priority: TaskPriority
+  id; title; description; status: TaskStatus; priority: TaskPriority; dueDate: string | null
   assigneeId: string | null; projectId; createdById: string | null
   position: number // zero-based order inside its status column
   createdAt; updatedAt
@@ -127,8 +127,8 @@ Inactive users cannot be added (`400`). Removing a member unassigns their tasks 
 | ------ | ---- | ------ | ---- | -------- |
 | GET | `/tasks` | auth | query filters below | `Task[]` |
 | GET | `/tasks/:id` | admin or member | | `Task` |
-| POST | `/tasks` | admin or member | `{ title, projectId, description?, status?, priority?, assigneeId? }` | `201 Task` |
-| PATCH | `/tasks/:id` | editor | `{ title?, description?, status?, priority?, assigneeId? }` | `Task` |
+| POST | `/tasks` | admin or member | `{ title, projectId, description?, status?, priority?, assigneeId?, dueDate? }` | `201 Task` |
+| PATCH | `/tasks/:id` | editor | `{ title?, description?, status?, priority?, assigneeId?, dueDate? }` | `Task` |
 | PATCH | `/tasks/:id/assign` | editor | `{ assigneeId: string \| null }` | `Task` |
 | PATCH | `/tasks/:id/priority` | editor | `{ priority }` | `Task` |
 | PATCH | `/tasks/:id/status` | admin or member | `{ status }` | `Task` |
@@ -137,7 +137,7 @@ Inactive users cannot be added (`400`). Removing a member unassigns their tasks 
 
 "editor" = admin, task creator or task assignee.
 
-Defaults on create: `status: "todo"`, `priority: "medium"`, `assigneeId: null`, `description: ""`.
+Defaults on create: `status: "todo"`, `priority: "medium"`, `assigneeId: null`, `description: ""`, `dueDate: null`. Due dates use `YYYY-MM-DD`; send `null` to clear one.
 New tasks go to the end of their column.
 
 **Filters** for `GET /tasks` (all optional, combined with AND):

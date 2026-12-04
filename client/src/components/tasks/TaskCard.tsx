@@ -44,6 +44,7 @@ function TaskCard({ task, onOpen, onEdit, onDelete }: TaskCardProps) {
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
           <CalendarDays className="size-3" /> Created {formatDate(task.createdAt)}
         </p>
+        {task.dueDate && <p className="flex items-center gap-1 text-xs text-muted-foreground"><CalendarDays className="size-3" /> Due {formatDate(task.dueDate)}</p>}
       </CardContent>
     </Card>
   )

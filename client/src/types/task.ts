@@ -8,6 +8,7 @@ export interface Task {
   description: string
   status: TaskStatus
   priority: TaskPriority
+  dueDate: string | null
   assigneeId: string | null
   projectId: string
   createdById: string | null
@@ -16,7 +17,7 @@ export interface Task {
   updatedAt: string
 }
 
-export type TaskFormValues = Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'assigneeId' | 'projectId'>
+export type TaskFormValues = Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'assigneeId' | 'projectId' | 'dueDate'>
 
 export interface TaskPosition {
   id: string
