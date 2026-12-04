@@ -32,21 +32,27 @@ const principles = [
 
 const manifesto = 'Turn project plans into clear tasks. Assign owners, set priorities, track progress and know what needs attention next.'
 const words = manifesto.split(' ')
-const teamCopy = 'Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans. Somehow, every project stays on track when this much professional supervision is involved.'
-const teamWords = teamCopy.split(' ')
 const heroVideoUrl = 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets/coverr-flicking-through-a-book-9807-1080p.mp4'
-const heroVideoUrl2= 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets/coverr-a-guy-crosses-a-road-in-a-city-1246-1080p.mp4'
+const ctaVideoUrl = 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets/coverr-a-guy-crosses-a-road-in-a-city-1246-1080p.mp4'
 
 function LandingPage() {
   const { currentUser } = useApp()
   const [scrollProgress, setScrollProgress] = useState(0)
-  const [teamScrollProgress, setTeamScrollProgress] = useState(0)
+  const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 900px)').matches)
   const [visibleCards, setVisibleCards] = useState<number[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    const mobileViewport = window.matchMedia('(max-width: 900px)')
+    const updateViewport = () => setIsMobileViewport(mobileViewport.matches)
+    updateViewport()
+    mobileViewport.addEventListener('change', updateViewport)
+    return () => mobileViewport.removeEventListener('change', updateViewport)
+  }, [])
 
   useEffect(() => {
     if (searchParams.get('signin') === '1') {
@@ -72,7 +78,6 @@ function LandingPage() {
         return Math.min(1, Math.max(0, progress))
       }
       setScrollProgress(getProgress('flow'))
-      setTeamScrollProgress(getProgress('team'))
     }
 
     updateProgress()
@@ -171,18 +176,18 @@ function LandingPage() {
       </section>
 
       <section id="ideas" className="landing-section">
-        <div className="landing-container">
+        <div className="landing-container lg:ml-[52px] lg:mr-0 lg:w-[calc(100%-104px)]">
           <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-still-terracotta-dark sm:mb-5 sm:text-xs">A simple task workflow</p>
           <h2 className="mb-8 max-w-5xl font-heading text-5xl leading-[0.95] tracking-tight sm:mb-14 sm:text-7xl lg:mb-20 lg:text-9xl">From to-do to done</h2>
         </div>
-        <div className="landing-container grid gap-4 md:grid-cols-3 md:items-start">
+        <div className="grid w-full gap-4 px-0 md:grid-cols-3 md:items-start">
           {principles.map(({ number, title, description, icon: Icon, surface }, index) => {
             const visible = visibleCards.includes(index)
             return (
               <article
                 key={number}
                 data-principle-card={index}
-                className={`relative flex flex-col gap-10 p-6 transition-all duration-700 motion-reduce:transition-none sm:gap-12 sm:p-8 md:min-h-[34rem] md:justify-between md:gap-8 md:p-10 ${surface} ${index === 1 ? 'md:mt-4' : ''} ${index === 2 ? 'md:mt-8' : ''} ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
+                className={`relative flex flex-col gap-10 p-6 transition-all duration-700 motion-reduce:transition-none sm:gap-12 sm:p-8 md:min-h-[34rem] md:justify-between md:gap-8 md:p-10 ${surface} ${index === 1 ? 'md:mt-[5vh]' : ''} ${index === 2 ? 'md:mt-[10vh]' : ''} ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
               >
                 <span className="absolute right-6 top-6 grid size-8 place-items-center bg-still-cream/10 text-[10px] sm:right-8 sm:top-8 sm:size-9 sm:text-xs md:right-10 md:top-10">{number}</span>
                 <Icon aria-hidden="true" className="size-16 stroke-[1.1] sm:size-20 md:size-28" />
@@ -198,10 +203,10 @@ function LandingPage() {
 
       <section id="studio" className="landing-section landing-cta relative isolate flex min-h-[72svh] items-center justify-center overflow-hidden bg-still-ink text-still-cream">
         <video className="absolute inset-0 z-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
-          <source src={heroVideoUrl2} />
+          <source src={ctaVideoUrl} />
         </video>
         <div aria-hidden="true" className="absolute inset-0 z-0 bg-still-ink/50" />
-        <div className="relative z-10 flex flex-col items-center gap-8 text-center sm:gap-10">
+        <div className="relative z-10 flex flex-col items-center gap-8 px-5 text-center sm:gap-10">
           <h2 className="max-w-5xl font-heading text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">Ready to get organized?</h2>
           <button type="button" onClick={openLogin} className="inline-flex min-h-12 items-center justify-center gap-2 bg-still-cream px-7 py-3 font-medium text-still-ink transition-colors hover:bg-still-sand">
             Sign in <ArrowUpRight className="size-4" />
@@ -209,29 +214,39 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="team" className="landing-section landing-team relative isolate grid min-h-svh grid-cols-1 grid-rows-[auto_auto_auto] overflow-hidden bg-still-cream text-still-ink lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-x-10 lg:pr-0">
-        <h2 className="order-1 mb-6 max-w-5xl pl-5 font-heading text-5xl leading-[0.95] tracking-tight sm:mb-14 sm:pl-10 sm:text-7xl lg:col-start-1 lg:row-start-1 lg:mb-0 lg:self-start lg:pl-12 lg:text-9xl">Team HQ</h2>
-        <figure className="landing-team-image relative order-2 mx-0 self-end overflow-hidden bg-still-sand lg:col-start-2 lg:row-start-1 lg:ml-0 lg:mr-0 lg:aspect-auto lg:h-full lg:min-h-0">
+    
+      <section
+        id="locations"
+        className="grid grid-cols-1 overflow-hidden bg-still-cream text-still-ink lg:min-h-screen lg:grid-cols-2 lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:px-5 lg:pb-5"
+      >
+        <h2 className="order-1 px-5 pt-4 font-heading text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:col-start-1 lg:row-start-1 lg:px-8 lg:pt-12 lg:text-9xl">
+          Team HQ
+        </h2>
+
+        <figure className="order-2 mx-3 mt-5 aspect-square overflow-hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:aspect-auto">
           <img
-            src="/images/project-manager-cat.webp"
-            alt="A very serious tabby cat in a suit working at a laptop."
+            src="/images/team-hq.jpg"
+            alt="Team HQ"
             className="size-full object-cover"
-            loading="lazy"
           />
-          <figcaption className="sr-only">
-            <a href="https://easy-peasy.ai/ai-image-generator/images/professional-cat-working-laptop-office">Image source: Easy-Peasy.AI</a>
-          </figcaption>
         </figure>
-        <div className="landing-team-copy order-3 flex flex-col justify-end lg:col-start-1 lg:row-start-1 lg:self-end">
-          <p aria-label={teamCopy} className="max-w-6xl text-left text-3xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
-            {teamWords.map((word, index) => {
-              const opacity = Math.max(0.18, Math.min(1, teamScrollProgress * teamWords.length * 1.25 - index + 1))
-              return <span key={`${word}-${index}`} aria-hidden="true" className="mr-[0.22em] inline-block transition-opacity duration-200 motion-reduce:transition-none" style={{ opacity }}>{word}</span>
-            })}
+
+        <div className="order-3 flex flex-col items-start px-5 pb-6 pt-7 lg:col-start-1 lg:row-start-2 lg:justify-end lg:px-8 lg:pb-8 lg:pt-0">
+          <p className="max-w-3xl text-2xl leading-tight lg:text-[38px]">
+            Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans. Somehow, every project stays on track when this much professional supervision is involved.
           </p>
-          <button type="button" onClick={openLogin} className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 bg-still-ink px-4 py-3 text-sm font-medium text-still-cream transition-colors hover:bg-still-terracotta-dark sm:mt-8">Give the cat a task <ArrowUpRight className="size-4" /></button>
+
+          <button
+            type="button"
+            onClick={openLogin}
+            className="mt-7 flex items-center gap-2 bg-still-ink px-3 py-2 text-sm font-medium text-still-cream"
+          >
+            Give the cat a task
+            <ArrowUpRight className="size-4" />
+          </button>
         </div>
       </section>
+
 
       <footer aria-label="Site footer" className="landing-footer relative flex min-h-[82svh] flex-col justify-between overflow-hidden bg-still-terracotta text-still-cream">
         <div className="relative z-10 flex items-start justify-between gap-6">
@@ -281,9 +296,11 @@ function LandingPage() {
       </footer>
 
       <Dialog open={loginOpen} onOpenChange={handleLoginOpenChange}>
-        <DialogContent className="max-w-md border-0 bg-transparent p-0 shadow-none sm:max-w-md">
+        <DialogContent className={isMobileViewport
+          ? 'login-mobile-dialog overflow-hidden rounded-sm border-0 bg-transparent p-0 shadow-none'
+          : 'login-dialog fixed top-1/2 left-1/2 z-50 h-[min(88dvh,52rem)] w-[min(94vw,72rem)] max-w-none -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-sm border-0 bg-transparent p-0 shadow-none'}>
           <DialogTitle className="sr-only">Sign in to Task Manager</DialogTitle>
-          <LoginPanel onSuccess={() => {
+          <LoginPanel layout={isMobileViewport ? 'mobile' : 'desktop'} onSuccess={() => {
             setLoginOpen(false)
             navigate('/dashboard', { replace: true })
           }} />

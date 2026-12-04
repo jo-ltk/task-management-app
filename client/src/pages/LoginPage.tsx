@@ -1,18 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { ListTodo, Eye, EyeOff } from 'lucide-react'
-import ForgotPasswordDialog from '@/components/auth/ForgotPasswordDialog'
+import { Eye, EyeOff } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useApp } from '@/context/app-context'
 import { errorMessage } from '@/api/client'
 import { isValidEmail } from '@/lib/validation'
 
-export function LoginPanel({ onSuccess }: { onSuccess?: () => void }) {
+export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () => void; layout?: 'desktop' | 'mobile' }) {
   const { currentUser, isCheckingSession, login } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
@@ -21,10 +19,9 @@ export function LoginPanel({ onSuccess }: { onSuccess?: () => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [remember, setRemember] = useState(false)
+  const remember = false
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const [loginError, setLoginError] = useState('')
-  const [forgotOpen, setForgotOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const demoAccounts = [
@@ -66,17 +63,17 @@ export function LoginPanel({ onSuccess }: { onSuccess?: () => void }) {
 
   return (
     <>
-      <Card className="w-full max-w-md border-border/70 bg-[#FFF9EA] shadow-[0_18px_60px_rgb(16_20_10/10%)]">
-        <CardHeader className="items-center gap-1 px-8 pt-9 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-sm bg-[#10140A] text-[#FBEFCD]">
-            <ListTodo className="size-5" />
-          </div>
-          <CardTitle className="font-heading text-3xl">Sign in to Task Manager</CardTitle>
-          <CardDescription>Manage projects, assign tasks and track your team’s progress.</CardDescription>
+      <div className={`login-screen ${layout === 'mobile' ? 'login-screen-mobile' : ''}`}>
+        <section className="login-form-panel" aria-label="Sign in">
+        <Card className="login-card w-full max-w-md border-0 bg-transparent shadow-none">
+        <CardHeader className="items-start gap-1 px-6 pt-7 text-left sm:px-8 sm:pt-9">
+          <p className="login-workspace-label mb-2 text-[10px] font-medium uppercase tracking-[0.2em] text-still-terracotta-dark">Your workspace</p>
+          <CardTitle className="font-heading text-4xl leading-none tracking-tight sm:text-5xl">Sign in</CardTitle>
+          <CardDescription className="mt-1">Pick up where your team left off.</CardDescription>
         </CardHeader>
 
         <form onSubmit={handleSubmit} noValidate>
-          <CardContent className="grid gap-4 px-8 pb-7">
+          <CardContent className="grid gap-4 px-6 pb-6 sm:px-8 sm:pb-7">
             {loginError && (
               <Alert variant="destructive">
                 <AlertDescription>{loginError}</AlertDescription>
@@ -98,12 +95,7 @@ export function LoginPanel({ onSuccess }: { onSuccess?: () => void }) {
             </div>
 
             <div className="grid gap-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Button type="button" variant="link" size="xs" className="h-auto p-0" onClick={() => setForgotOpen(true)}>
-                  Forgot password?
-                </Button>
-              </div>
+              <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -128,20 +120,14 @@ export function LoginPanel({ onSuccess }: { onSuccess?: () => void }) {
               {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
             </div>
 
-            <div className="flex items-center gap-2">
-              <Checkbox id="remember" checked={remember} onCheckedChange={(checked) => setRemember(checked === true)} />
-              <Label htmlFor="remember">Remember me</Label>
-            </div>
-
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? 'Signing in...' : 'Sign in'}
             </Button>
           </CardContent>
         </form>
 
-        <CardFooter className="flex flex-col items-stretch gap-4 px-8 pb-8 text-sm text-muted-foreground">
-          <p>Accounts are created by an admin. Ask your admin if you cannot sign in.</p>
-          <div className="grid grid-cols-2 gap-2" aria-label="Demo accounts">
+        <CardFooter className="flex flex-col items-stretch gap-3 px-6 pb-6 text-sm text-muted-foreground sm:px-8 sm:pb-8">
+          <div className="grid grid-cols-2 gap-2" aria-label="Choose account type">
             {demoAccounts.map((account) => (
               <button
                 key={account.email}
@@ -151,21 +137,26 @@ export function LoginPanel({ onSuccess }: { onSuccess?: () => void }) {
                   setPassword(demoPassword)
                   setLoginError('')
                 }}
-                className="rounded-sm border border-dashed border-border bg-background/50 p-3 text-left transition-colors hover:border-primary/60 hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-primary"
-                aria-label={`Use ${account.role} demo account, ${account.name}`}
+                className="rounded-sm border border-border bg-background/50 p-3 text-left transition-colors hover:border-primary/60 hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-primary"
+                aria-label={`Use ${account.role} account`}
               >
-                <span className="block text-xs font-semibold text-foreground">{account.role}</span>
-                <span className="mt-0.5 block text-sm text-foreground">{account.name}</span>
+                <span className="block text-sm font-medium text-foreground">{account.role}</span>
                 <span className="mt-1 block break-all text-xs">{account.email}</span>
               </button>
             ))}
           </div>
-          <p className="text-xs">Demo workspace with sample data, saved in this browser.</p>
-          <p className="text-xs">Demo accounts are available when demo data is enabled on the server.</p>
         </CardFooter>
       </Card>
-
-      <ForgotPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
+        </section>
+        <div className="login-photo-wrap">
+          <img className="login-photo" src="/images/login-photo.jpg" alt="The Task Manager team mascot working at a laptop." />
+          <div className="login-photo-caption">
+            <span className="mb-2 block size-1.5 rounded-full bg-studio-blue" />
+            <p className="font-heading text-xl leading-tight sm:text-2xl">A little more organized, every day.</p>
+            <p className="mt-2 text-xs text-still-cream/80">Plan clearly. Keep good work moving.</p>
+          </div>
+        </div>
+      </div>
     </>
   )
 }
