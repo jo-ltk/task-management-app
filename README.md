@@ -72,14 +72,25 @@ npm install
 npm run dev
 ```
 
-The app runs on `http://localhost:5173`. Requests to `/api` are proxied to the backend
-(override the target with `API_PROXY_TARGET` in `client/.env`).
+The app runs on `http://localhost:5173`. Requests to `/api` and the Socket.IO connection
+(`/socket.io`) are proxied to the backend (override the target with `API_PROXY_TARGET` in
+`client/.env`). For a build served separately from the API, set `VITE_API_URL`
+(e.g. `https://api.example.com/api`).
+
+Sign in with the admin account from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`. The admin can
+then create users, projects and members from the app. Board changes made by other users show
+up live, and the bell menu shows notifications for new tasks, assignments and project changes.
+
+Frontend structure (`client/src`): `api/` (one module per resource), `context/AppProvider.tsx`
+(session, data loading, Socket.IO), `pages/`, `components/`, `lib/`, `types/`.
 
 ## API
 
 Full reference, including permissions and Socket.IO events: [`server/API.md`](server/API.md).
-Plan for connecting the frontend: [`server/INTEGRATION_PLAN.md`](server/INTEGRATION_PLAN.md).
 
 ### Testing with Postman
 
-Import `postman/task-management.postman_collection.json` into Postman and run **Health check**.
+Import `postman/task-management.postman_collection.json` into Postman. Set the collection
+variables `adminEmail` and `adminPassword` to your seeded admin, then run the collection from
+the top: **Login** saves the token, and the create requests save the new ids for the requests
+after them. The **Cleanup** folder removes what the run created.
