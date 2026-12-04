@@ -208,8 +208,8 @@ function LandingPage() {
             className="size-full object-cover"
             loading="lazy"
           />
-          <figcaption className="absolute bottom-3 right-3 bg-still-ink/75 px-2 py-1 text-[10px] text-still-cream backdrop-blur-sm sm:bottom-5 sm:right-5 sm:text-xs">
-            <a href="https://easy-peasy.ai/ai-image-generator/images/professional-cat-working-laptop-office" target="_blank" rel="noreferrer" className="underline underline-offset-2">Image credit: Easy-Peasy.AI</a>
+          <figcaption className="sr-only">
+            <a href="https://easy-peasy.ai/ai-image-generator/images/professional-cat-working-laptop-office">Image source: Easy-Peasy.AI</a>
           </figcaption>
         </figure>
         <div className="order-3 flex flex-col justify-end px-5 py-5 sm:px-10 sm:py-8 lg:col-start-1 lg:row-start-1 lg:px-12 lg:py-16">
