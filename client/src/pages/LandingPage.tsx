@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUpRight, CheckCheck, CircleDot, ListTodo, Workflow } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ArrowUpRight, CheckCheck, ListTodo, Workflow } from 'lucide-react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { LoginPanel } from '@/pages/LoginPage'
 import DashboardPage from '@/pages/DashboardPage'
 import { useApp } from '@/context/app-context'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 
 const principles = [
   {
@@ -36,6 +38,25 @@ function LandingPage() {
   const { currentUser } = useApp()
   const [scrollProgress, setScrollProgress] = useState(0)
   const [visibleCards, setVisibleCards] = useState<number[]>([])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (searchParams.get('signin') === '1') {
+      setLoginOpen(true)
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.delete('signin')
+      setSearchParams(nextParams, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
+
+  useEffect(() => {
+    if (!location.hash) return
+    window.requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
+  }, [location.hash])
 
   useEffect(() => {
     const updateProgress = () => {
@@ -78,9 +99,20 @@ function LandingPage() {
 
   if (currentUser) return <DashboardPage />
 
+  const handleLoginOpenChange = (open: boolean) => {
+    setLoginOpen(open)
+    if (!open && searchParams.has('signin')) {
+      const nextParams = new URLSearchParams(searchParams)
+      nextParams.delete('signin')
+      setSearchParams(nextParams, { replace: true })
+    }
+  }
+
+  const openLogin = () => setLoginOpen(true)
+
   return (
     <main className="overflow-x-clip bg-still-cream text-still-ink">
-      <section id="top" className="relative min-h-screen overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
+      <section id="top" className="relative min-h-[max(100svh,36rem)] overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
         {heroVideoUrl && (
           <video className="absolute inset-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
             <source src={heroVideoUrl} />
@@ -88,24 +120,35 @@ function LandingPage() {
         )}
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-still-ink/35 via-still-ink/15 to-still-ink/50" />
 
-        <nav className="absolute right-5 top-5 z-20 flex items-center gap-1 bg-still-ink/15 p-1 backdrop-blur-sm sm:right-8 sm:top-8">
-          <a href="#ideas" className="hidden px-3 py-2 text-sm transition-colors hover:bg-still-cream/15 sm:inline-flex">Features</a>
-          <a href="#flow" className="hidden px-3 py-2 text-sm transition-colors hover:bg-still-cream/15 sm:inline-flex">How it works</a>
-          <a href="#studio" className="hidden px-3 py-2 text-sm transition-colors hover:bg-still-cream/15 sm:inline-flex">About</a>
-          <Link to="/login" className="inline-flex items-center gap-2 bg-still-cream px-4 py-2.5 text-sm font-medium text-still-ink transition-colors hover:bg-still-sand">Sign in <ArrowUpRight className="size-4" /></Link>
+        <nav className="absolute right-4 top-4 z-20 flex items-start gap-1 bg-still-ink/15 p-1 backdrop-blur-sm sm:right-8 sm:top-8">
+          <div className="hidden items-center gap-1 md:flex">
+            <a href="#ideas" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">Features</a>
+            <a href="#flow" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">How it works</a>
+            <a href="#studio" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">About</a>
+          </div>
+          <div className="relative md:hidden">
+            <button type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen((open) => !open)} className="bg-still-ink/40 px-4 py-2.5 text-sm font-medium text-still-cream transition-colors hover:bg-still-ink/60">{menuOpen ? 'Close' : 'Menu'}</button>
+            {menuOpen && <div id="hero-menu" className="absolute right-0 top-full mt-1 grid min-w-40 gap-1 bg-still-ink/90 p-2 text-sm shadow-lg backdrop-blur-sm">
+              <a href="#ideas" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">Features</a>
+              <a href="#flow" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">How it works</a>
+              <a href="#studio" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">About</a>
+            </div>}
+          </div>
+          <button type="button" onClick={openLogin} className="inline-flex items-center gap-2 bg-still-cream px-3 py-2.5 text-sm font-medium text-still-ink transition-colors hover:bg-still-sand sm:px-4">Sign in <ArrowUpRight className="size-4" /></button>
         </nav>
 
         <h1 className="pointer-events-none absolute inset-0 font-heading leading-[0.78] tracking-[-0.04em] text-still-cream">
-          <span className="absolute left-5 top-8 text-[clamp(4rem,16vw,16rem)] sm:left-8 sm:top-10 lg:left-12">TASK</span>
-          <span className="absolute bottom-8 right-5 text-right text-[clamp(3.5rem,14vw,14rem)] sm:bottom-10 sm:right-8 lg:bottom-12 lg:right-12">MANAGER</span>
+          <span className="absolute left-4 top-16 text-[clamp(4.25rem,17vw,17rem)] sm:left-8 sm:top-10 lg:left-12">TASK</span>
         </h1>
 
-        <div className="absolute bottom-36 left-5 z-10 max-w-[min(30rem,82vw)] sm:bottom-12 sm:left-8 sm:max-w-[28rem] lg:bottom-16 lg:left-12">
-          <p className="mb-5 text-xl leading-tight drop-shadow sm:text-2xl lg:text-3xl">One clear place to plan tasks, manage projects and keep your team moving.</p>
-          <Link to="/login" className="inline-flex items-center gap-2 bg-still-cream px-4 py-3 text-sm font-medium text-still-ink transition-transform hover:-translate-y-0.5 sm:px-5">Open your task manager <ArrowUpRight className="size-4" /></Link>
+        <div className="absolute inset-x-3 bottom-8 z-10 flex items-end justify-between gap-2 sm:inset-x-8 sm:bottom-10 md:inset-x-12 md:bottom-12">
+          <div className="max-w-[52%] md:max-w-[min(32vw,24rem)]">
+            <p className="mb-3 text-sm leading-tight drop-shadow sm:mb-4 sm:text-base md:text-lg"><span className="block">Plan tasks clearly.</span><span className="block">Keep projects moving.</span></p>
+            <button type="button" onClick={openLogin} className="inline-flex items-center gap-1 whitespace-nowrap bg-still-cream px-2.5 py-2.5 text-[10px] font-medium text-still-ink transition-transform hover:-translate-y-0.5 sm:gap-2 sm:px-4 sm:text-sm">Open your Task Manager <ArrowUpRight className="size-3.5 sm:size-4" /></button>
+          </div>
+          <span aria-hidden="true" className="whitespace-nowrap text-right font-heading text-[clamp(1.5rem,9vw,9rem)] leading-[0.78] tracking-[-0.04em] sm:text-[clamp(3rem,9vw,9rem)]">MANAGER</span>
         </div>
 
-        <a href="#flow" className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 text-xs uppercase tracking-[0.2em] text-still-cream/80 transition-colors hover:text-white sm:flex">Scroll to explore <ArrowDown className="size-4" /></a>
       </section>
 
       <section id="flow" className="bg-still-ink px-6 py-32 text-still-cream sm:px-10 sm:py-48 lg:px-12 lg:py-56">
@@ -115,13 +158,14 @@ function LandingPage() {
             return <span key={`${word}-${index}`} aria-hidden="true" className="mr-[0.22em] inline-block transition-opacity duration-200 motion-reduce:transition-none" style={{ opacity }}>{word}</span>
           })}
         </p>
-        <p className="mt-12 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-still-cream/55"><CircleDot className="size-4 text-still-terracotta" /> Tasks with owners, priorities and clear next steps</p>
       </section>
 
-      <section id="ideas" className="px-6 py-24 sm:px-10 sm:py-36 lg:px-12">
-        <p className="mb-5 text-xs uppercase tracking-[0.2em] text-still-terracotta-dark">A simple task workflow</p>
-        <h2 className="mb-14 max-w-5xl text-6xl leading-[0.95] tracking-tight sm:mb-20 sm:text-8xl lg:text-9xl">From to-do to done</h2>
-        <div className="grid gap-4 md:grid-cols-3 md:items-start">
+      <section id="ideas" className="py-24 sm:py-36">
+        <div className="px-6 sm:px-10 lg:px-12">
+          <p className="mb-5 text-xs uppercase tracking-[0.2em] text-still-terracotta-dark">A simple task workflow</p>
+          <h2 className="mb-14 max-w-5xl font-heading text-6xl leading-[0.95] tracking-tight sm:mb-20 sm:text-8xl lg:text-9xl">From to-do to done</h2>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3 md:items-start">
           {principles.map(({ number, title, description, icon: Icon, surface }, index) => {
             const visible = visibleCards.includes(index)
             return (
@@ -133,7 +177,7 @@ function LandingPage() {
                 <span className="absolute right-7 top-7 grid size-9 place-items-center bg-still-cream/10 text-xs sm:right-10 sm:top-10">{number}</span>
                 <Icon aria-hidden="true" className="size-20 stroke-[1.1] sm:size-28" />
                 <div>
-                  <h3 className="mb-4 text-4xl leading-tight sm:text-5xl">{title}</h3>
+                  <h3 className="mb-4 font-heading text-4xl leading-tight sm:text-5xl">{title}</h3>
                   <p className="max-w-sm text-lg leading-relaxed sm:text-xl">{description}</p>
                 </div>
               </article>
@@ -142,31 +186,29 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="studio" className="px-6 pt-12 sm:px-10 sm:pt-20 lg:px-12">
-        <p className="mb-16 ml-auto max-w-6xl text-right text-4xl leading-[1.02] tracking-tight text-still-ink-secondary sm:mb-28 sm:text-6xl lg:text-8xl">Keep every task clear and every project moving.</p>
-        <div className="relative mx-auto flex min-h-[80vh] max-w-[1500px] items-center justify-center overflow-hidden rounded-t-[4rem] bg-gradient-to-br from-[#E7D8B4] via-[#B49C77] to-[#6B5540] px-5 py-16 sm:rounded-t-[8rem] sm:px-10">
-          <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-            <div className="absolute left-[12%] top-[10%] h-2/3 w-[10%] -skew-x-12 animate-pulse bg-still-cream/20 blur-md" />
-            <div className="absolute left-[25%] top-[10%] h-2/3 w-[10%] -skew-x-12 animate-pulse bg-still-cream/15 blur-md [animation-delay:700ms]" />
-            <div className="absolute bottom-0 h-1/3 w-full bg-gradient-to-t from-studio-bark/30 to-transparent" />
-          </div>
-          <div className="relative z-10 w-full max-w-xl border border-still-ink/10 bg-still-paper p-8 shadow-2xl sm:p-12">
-            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-still-terracotta-dark">Tasks, projects and teamwork</p>
-            <h2 className="mb-4 text-5xl leading-tight sm:text-6xl">Ready to get organized?</h2>
-            <p className="mb-8 max-w-md text-muted-foreground">Sign in to assign tasks, follow progress and keep your whole team on the same page.</p>
-            <Link to="/login" className="flex min-h-12 w-full items-center justify-center gap-2 bg-still-terracotta-dark px-5 py-3 font-medium text-still-paper transition-colors hover:bg-still-ink">
-              Open your task manager <ArrowUpRight className="size-4" />
-            </Link>
-            <p className="mt-5 text-center text-xs text-still-muted">Demo accounts are available on the sign-in page.</p>
-          </div>
+      <section id="studio" className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-still-ink px-6 text-still-cream">
+        <video className="absolute inset-0 z-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
+          <source src={heroVideoUrl} />
+        </video>
+        <div aria-hidden="true" className="absolute inset-0 z-0 bg-still-ink/50" />
+        <div className="relative z-10 flex flex-col items-center gap-8 text-center sm:gap-10">
+          <h2 className="max-w-5xl font-heading text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">Ready to get organized?</h2>
+          <button type="button" onClick={openLogin} className="inline-flex min-h-12 items-center justify-center gap-2 bg-still-cream px-7 py-3 font-medium text-still-ink transition-colors hover:bg-still-sand">
+            Sign in <ArrowUpRight className="size-4" />
+          </button>
         </div>
       </section>
 
-      <footer className="flex flex-col gap-4 px-6 py-8 text-sm text-still-muted sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-12">
-        <span className="inline-flex items-center gap-2 font-heading text-lg text-still-ink"><ListTodo className="size-5" /> Task Manager</span>
-        <span>Plan tasks. Track progress. Finish together.</span>
-        <a href="#top" className="inline-flex items-center gap-2 transition-colors hover:text-still-ink">Back to the beginning <ArrowUpRight className="size-4" /></a>
-      </footer>
+      <Dialog open={loginOpen} onOpenChange={handleLoginOpenChange}>
+        <DialogContent className="max-w-md border-0 bg-transparent p-0 shadow-none sm:max-w-md">
+          <DialogTitle className="sr-only">Sign in to Task Manager</DialogTitle>
+          <LoginPanel onSuccess={() => {
+            setLoginOpen(false)
+            navigate('/dashboard', { replace: true })
+          }} />
+        </DialogContent>
+      </Dialog>
+
     </main>
   )
 }

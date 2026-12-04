@@ -43,7 +43,7 @@ function UserMenu() {
         <DropdownMenuItem
           onSelect={async () => {
             await logout()
-            navigate('/login')
+            navigate('/#studio', { replace: true })
           }}
         >
           <LogOut /> Log out

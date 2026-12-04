@@ -22,7 +22,7 @@ interface NavItem {
 }
 
 const mainItems: NavItem[] = [
-  { title: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { title: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { title: 'Tasks', path: '/tasks', icon: ListTodo },
   { title: 'Projects', path: '/projects', icon: FolderKanban },
 ]

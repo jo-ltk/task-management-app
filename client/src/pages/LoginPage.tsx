@@ -12,11 +12,11 @@ import { useApp } from '@/context/app-context'
 import { errorMessage } from '@/api/client'
 import { isValidEmail } from '@/lib/validation'
 
-function LoginPage() {
+export function LoginPanel({ onSuccess }: { onSuccess?: () => void }) {
   const { currentUser, isCheckingSession, login } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
-  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/'
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/dashboard'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -55,7 +55,8 @@ function LoginPage() {
     setSubmitting(true)
     try {
       await login(email, password, remember)
-      navigate(redirectTo, { replace: true })
+      if (onSuccess) onSuccess()
+      else navigate(redirectTo, { replace: true })
     } catch (error) {
       setLoginError(errorMessage(error))
     } finally {
@@ -64,7 +65,7 @@ function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[#FBEFCD] p-4">
+    <>
       <Card className="w-full max-w-md border-border/70 bg-[#FFF9EA] shadow-[0_18px_60px_rgb(16_20_10/10%)]">
         <CardHeader className="items-center gap-1 px-8 pt-9 text-center">
           <div className="mb-3 flex size-12 items-center justify-center rounded-sm bg-[#10140A] text-[#FBEFCD]">
@@ -165,6 +166,14 @@ function LoginPage() {
       </Card>
 
       <ForgotPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
+    </>
+  )
+}
+
+function LoginPage() {
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-[#FBEFCD] p-4">
+      <LoginPanel />
     </main>
   )
 }

@@ -3,8 +3,8 @@ import AdminRoute from '@/components/layout/AdminRoute'
 import AppLayout from '@/components/layout/AppLayout'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import AppProvider from '@/context/AppProvider'
+import DashboardPage from '@/pages/DashboardPage'
 import LandingPage from '@/pages/LandingPage'
-import LoginPage from '@/pages/LoginPage'
 import ProfilePage from '@/pages/ProfilePage'
 import ProjectDetailsPage from '@/pages/ProjectDetailsPage'
 import ProjectsPage from '@/pages/ProjectsPage'
@@ -18,9 +18,10 @@ function App() {
       <AppProvider>
         <TooltipProvider>
           <Routes>
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<Navigate to="/?signin=1" replace />} />
             <Route element={<AppLayout />}>
               <Route index element={<LandingPage />} />
+              <Route path="dashboard" element={<DashboardPage />} />
               <Route path="tasks" element={<TasksPage />} />
               <Route path="projects" element={<ProjectsPage />} />
               <Route path="projects/:projectId" element={<ProjectDetailsPage />} />
