@@ -201,7 +201,7 @@ function LandingPage() {
 
       <section id="team" className="relative isolate grid min-h-svh grid-cols-1 content-start overflow-hidden bg-still-cream text-still-ink lg:min-h-screen lg:grid-cols-2">
         <h2 className="order-1 px-2 pt-2 font-sans text-6xl leading-none tracking-tight sm:px-10 sm:pt-6 lg:absolute lg:left-8 lg:top-[-0.08em] lg:z-0 lg:whitespace-nowrap lg:px-0 lg:pt-0 lg:text-[clamp(7rem,16vw,22rem)] lg:font-light lg:leading-[0.72] lg:tracking-[-0.07em] lg:text-still-ink/55">Team HQ</h2>
-        <figure className="relative order-2 mx-2 mt-2 h-[42svh] min-h-64 overflow-hidden bg-still-sand sm:mx-10 sm:mt-4 sm:aspect-[4/3] sm:h-auto lg:z-10 lg:col-start-2 lg:row-start-1 lg:ml-0 lg:mr-[clamp(2rem,3vw,5rem)] lg:mt-[clamp(5rem,8vw,9rem)] lg:mb-0 lg:aspect-auto lg:h-[calc(100svh-8rem)] lg:min-h-[34rem]">
+        <figure className="relative order-2 mx-2 mt-2 h-[42svh] min-h-64 overflow-hidden bg-still-sand sm:mx-10 sm:mt-4 sm:aspect-[4/3] sm:h-auto lg:z-10 lg:col-start-2 lg:row-start-1 lg:ml-0 lg:mr-[clamp(2rem,3vw,5rem)] lg:mt-8 lg:mb-0 lg:aspect-auto lg:h-[calc(100svh_-_2rem)] lg:min-h-[34rem]">
           <img
             src="/images/project-manager-cat.webp"
             alt="A very serious tabby cat in a suit working at a laptop."
