@@ -71,6 +71,15 @@ These match `client/src/types` (plus a few extra fields).
 
 `200` → `{ "data": User }`
 
+### `PATCH /auth/me` (auth)
+
+```json
+{ "name": "Joel Thomas", "email": "joel@example.com" }
+```
+
+Both optional, at least one required. `200` → `{ "data": User }` · `409` email already used.
+Role, status and password cannot be changed here (`400`); an admin does that through `/users`.
+
 ### `POST /auth/logout` (auth)
 
 `204`. Invalidates **every** token of the user (all devices) and closes their sockets.

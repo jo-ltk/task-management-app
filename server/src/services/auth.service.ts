@@ -4,7 +4,7 @@ import { prisma } from "../lib/prisma";
 import { disconnectUser } from "../socket/events";
 import type { UserDto } from "../types/api";
 import type { AuthUser } from "../types/auth";
-import { forbidden, unauthorized } from "../utils/httpError";
+import { conflict, forbidden, unauthorized } from "../utils/httpError";
 import { signToken, verifyToken } from "../utils/jwt";
 import { toUserDto } from "../utils/serializers";
 
@@ -57,5 +57,14 @@ export async function logout(userId: string): Promise<void> {
 export async function getCurrentUser(userId: string): Promise<UserDto> {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw unauthorized();
+  return toUserDto(user);
+}
+
+export async function updateProfile(userId: string, changes: { name?: string; email?: string }): Promise<UserDto> {
+  if (changes.email) {
+    const existing = await prisma.user.findUnique({ where: { email: changes.email }, select: { id: true } });
+    if (existing && existing.id !== userId) throw conflict("A user with this email already exists");
+  }
+  const user = await prisma.user.update({ where: { id: userId }, data: changes });
   return toUserDto(user);
 }

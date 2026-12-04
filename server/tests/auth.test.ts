@@ -98,3 +98,39 @@ describe("POST /api/auth/logout", () => {
     expect(res.status).toBe(200);
   });
 });
+
+describe("PATCH /api/auth/me", () => {
+  it("lets a user change their own name and email", async () => {
+    const user = await createUser();
+    const res = await api()
+      .patch("/api/auth/me")
+      .set(auth(user))
+      .send({ name: "New Name", email: "New.Email@Example.com" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ id: user.id, name: "New Name", email: "new.email@example.com", role: "user" });
+  });
+
+  it("rejects an email used by another account", async () => {
+    const user = await createUser();
+    const other = await createUser();
+    const res = await api().patch("/api/auth/me").set(auth(user)).send({ email: other.email });
+    expect(res.status).toBe(409);
+  });
+
+  it("does not allow changing role, status or password", async () => {
+    const user = await createUser();
+    for (const body of [{ role: "admin" }, { isActive: false }, { password: "another-password" }]) {
+      const res = await api().patch("/api/auth/me").set(auth(user)).send(body);
+      expect(res.status).toBe(400);
+    }
+    const saved = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(saved.role).toBe("user");
+  });
+
+  it("rejects an empty body", async () => {
+    const user = await createUser();
+    const res = await api().patch("/api/auth/me").set(auth(user)).send({});
+    expect(res.status).toBe(400);
+  });
+});
