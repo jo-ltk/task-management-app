@@ -20,17 +20,17 @@ function DashboardHeader() {
   }
 
   return (
-    <header className="flex flex-wrap items-center gap-3 border-b border-border/70 bg-[#FFF9EA]/80 px-4 py-3 backdrop-blur-sm md:px-8">
+    <header className="flex flex-wrap items-center gap-2 border-b border-still-ink/10 bg-still-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-5 md:px-8">
       <SidebarTrigger />
-      <Separator orientation="vertical" className="h-6" />
+      <Separator orientation="vertical" className="hidden h-6 sm:block" />
 
-      <div className="mr-auto">
-        <h1 className="font-heading text-xl leading-tight md:text-2xl">Welcome back, {currentUser?.name.split(' ')[0]}</h1>
-        <p className="text-xs text-muted-foreground md:text-sm">Here's what's happening with your projects.</p>
+      <div className="mr-auto min-w-0 flex-1 sm:flex-initial">
+        <h1 className="truncate font-heading text-lg leading-tight sm:text-xl md:text-2xl">Welcome back, {currentUser?.name.split(' ')[0]}</h1>
+        <p className="hidden text-xs text-muted-foreground sm:block md:text-sm">A little progress goes a long way.</p>
       </div>
 
       <Select value={selectedProjectId} onValueChange={selectProject} disabled={projects.length === 0}>
-        <SelectTrigger className="w-44" aria-label="Select project">
+        <SelectTrigger className="order-3 w-full bg-still-cream/45 sm:order-none sm:w-40 lg:w-48" aria-label="Select project">
           <SelectValue placeholder="No projects" />
         </SelectTrigger>
         <SelectContent>
@@ -42,7 +42,7 @@ function DashboardHeader() {
         </SelectContent>
       </Select>
 
-      <div className="relative order-last w-full sm:order-none sm:w-52 lg:w-64">
+      <div className="relative order-4 w-full sm:order-none sm:w-44 lg:w-56">
         <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search tasks..."
