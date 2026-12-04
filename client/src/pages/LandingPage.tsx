@@ -200,7 +200,7 @@ function LandingPage() {
       </section>
 
       <section id="team" className="grid min-h-screen grid-cols-1 bg-still-cream text-still-ink lg:grid-cols-2">
-        <h2 className="order-1 px-5 pt-8 font-heading text-4xl leading-none tracking-tight sm:px-10 sm:text-5xl lg:hidden">Meet the project manager</h2>
+        <h2 className="order-1 px-5 pt-8 font-sans text-6xl leading-none tracking-tight sm:px-10 lg:hidden">Team HQ</h2>
         <figure className="relative order-2 mx-5 mt-5 aspect-[4/3] overflow-hidden bg-still-sand sm:mx-10 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:aspect-auto lg:min-h-screen">
           <img
             src="/images/project-manager-cat.webp"
@@ -213,10 +213,7 @@ function LandingPage() {
           </figcaption>
         </figure>
         <div className="order-3 flex flex-col justify-end px-5 py-10 sm:px-10 sm:py-14 lg:col-start-1 lg:row-start-1 lg:px-12 lg:py-16">
-          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-still-terracotta-dark sm:text-xs">Team HQ · probably on a snack break</p>
-          <h2 className="hidden max-w-xl font-heading text-5xl leading-[0.98] tracking-tight lg:mb-6 lg:block xl:text-7xl">Big plans.<br />Tiny paws.</h2>
-          <p className="max-w-2xl text-xl leading-snug tracking-tight sm:text-2xl lg:text-3xl">Meet the manager who judges every task title, naps through stand-up, and still somehow has fewer overdue tasks than the rest of us.</p>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-still-muted sm:text-base">The secret? Keep the board simple, assign a human, and never schedule a meeting before breakfast.</p>
+          <p className="max-w-2xl font-sans text-2xl leading-[1.2] tracking-tight sm:text-3xl lg:text-4xl">Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans.</p>
           <button type="button" onClick={openLogin} className="mt-7 inline-flex min-h-11 w-fit items-center gap-2 bg-still-ink px-4 py-3 text-sm font-medium text-still-cream transition-colors hover:bg-still-terracotta-dark">Give the cat a task <ArrowUpRight className="size-4" /></button>
         </div>
       </section>
