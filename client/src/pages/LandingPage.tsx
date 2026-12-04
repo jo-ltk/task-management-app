@@ -32,11 +32,15 @@ const principles = [
 
 const manifesto = 'Turn project plans into clear tasks. Assign owners, set priorities, track progress and know what needs attention next.'
 const words = manifesto.split(' ')
+const teamCopy = 'Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans. Somehow, every project stays on track when this much professional supervision is involved.'
+const teamWords = teamCopy.split(' ')
 const heroVideoUrl = 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets/coverr-flicking-through-a-book-9807-1080p.mp4'
+const heroVideoUrl2= 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets/coverr-a-guy-crosses-a-road-in-a-city-1246-1080p.mp4'
 
 function LandingPage() {
   const { currentUser } = useApp()
   const [scrollProgress, setScrollProgress] = useState(0)
+  const [teamScrollProgress, setTeamScrollProgress] = useState(0)
   const [visibleCards, setVisibleCards] = useState<number[]>([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
@@ -60,11 +64,15 @@ function LandingPage() {
 
   useEffect(() => {
     const updateProgress = () => {
-      const section = document.getElementById('flow')
-      if (!section) return
-      const bounds = section.getBoundingClientRect()
-      const progress = (window.innerHeight * 0.85 - bounds.top) / (bounds.height + window.innerHeight * 0.2)
-      setScrollProgress(Math.min(1, Math.max(0, progress)))
+      const getProgress = (id: string) => {
+        const section = document.getElementById(id)
+        if (!section) return 0
+        const bounds = section.getBoundingClientRect()
+        const progress = (window.innerHeight * 0.85 - bounds.top) / (bounds.height + window.innerHeight * 0.2)
+        return Math.min(1, Math.max(0, progress))
+      }
+      setScrollProgress(getProgress('flow'))
+      setTeamScrollProgress(getProgress('team'))
     }
 
     updateProgress()
@@ -112,7 +120,7 @@ function LandingPage() {
 
   return (
     <main className="overflow-x-clip bg-still-cream text-still-ink">
-      <section id="top" className="relative min-h-[max(100svh,36rem)] overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
+      <section id="top" className="landing-hero relative min-h-[max(100svh,36rem)] overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
         {heroVideoUrl && (
           <video className="absolute inset-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
             <source src={heroVideoUrl} />
@@ -151,21 +159,23 @@ function LandingPage() {
 
       </section>
 
-      <section id="flow" className="bg-still-ink px-6 py-32 text-still-cream sm:px-10 sm:py-48 lg:px-12 lg:py-56">
+      <section id="flow" className="landing-section bg-still-ink text-still-cream">
+        <div className="landing-container landing-flow-content">
         <p aria-label={manifesto} className="ml-auto max-w-6xl text-right text-4xl leading-[1.04] tracking-tight sm:text-6xl lg:text-8xl">
           {words.map((word, index) => {
             const opacity = Math.max(0.18, Math.min(1, scrollProgress * words.length * 1.25 - index + 1))
             return <span key={`${word}-${index}`} aria-hidden="true" className="mr-[0.22em] inline-block transition-opacity duration-200 motion-reduce:transition-none" style={{ opacity }}>{word}</span>
           })}
         </p>
+        </div>
       </section>
 
-      <section id="ideas" className="py-16 sm:py-24 lg:py-36">
-        <div className="px-5 sm:px-10 lg:px-12">
+      <section id="ideas" className="landing-section">
+        <div className="landing-container">
           <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-still-terracotta-dark sm:mb-5 sm:text-xs">A simple task workflow</p>
           <h2 className="mb-8 max-w-5xl font-heading text-5xl leading-[0.95] tracking-tight sm:mb-14 sm:text-7xl lg:mb-20 lg:text-9xl">From to-do to done</h2>
         </div>
-        <div className="grid gap-3 px-3 md:grid-cols-3 md:items-start md:px-0">
+        <div className="landing-container grid gap-4 md:grid-cols-3 md:items-start">
           {principles.map(({ number, title, description, icon: Icon, surface }, index) => {
             const visible = visibleCards.includes(index)
             return (
@@ -186,9 +196,9 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="studio" className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-still-ink px-6 text-still-cream">
+      <section id="studio" className="landing-section landing-cta relative isolate flex min-h-[72svh] items-center justify-center overflow-hidden bg-still-ink text-still-cream">
         <video className="absolute inset-0 z-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
-          <source src={heroVideoUrl} />
+          <source src={heroVideoUrl2} />
         </video>
         <div aria-hidden="true" className="absolute inset-0 z-0 bg-still-ink/50" />
         <div className="relative z-10 flex flex-col items-center gap-8 text-center sm:gap-10">
@@ -199,9 +209,9 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="team" className="relative isolate grid min-h-svh grid-cols-1 content-start overflow-hidden bg-still-cream text-still-ink lg:min-h-screen lg:grid-cols-2">
-        <h2 className="order-1 px-2 pt-2 font-sans text-6xl leading-none tracking-tight sm:px-10 sm:pt-6 lg:absolute lg:left-8 lg:top-[-0.08em] lg:z-0 lg:whitespace-nowrap lg:px-0 lg:pt-0 lg:text-[clamp(7rem,16vw,22rem)] lg:font-light lg:leading-[0.72] lg:tracking-[-0.07em] lg:text-still-ink/55">Team HQ</h2>
-        <figure className="relative order-2 mx-2 mt-2 h-[42svh] min-h-64 overflow-hidden bg-still-sand sm:mx-10 sm:mt-4 sm:aspect-[4/3] sm:h-auto lg:z-10 lg:col-start-2 lg:row-start-1 lg:ml-0 lg:mr-[clamp(2rem,3vw,5rem)] lg:mt-8 lg:mb-0 lg:aspect-auto lg:h-[calc(100svh_-_2rem)] lg:min-h-[34rem]">
+      <section id="team" className="landing-section landing-team relative isolate grid min-h-svh grid-cols-1 grid-rows-[auto_auto_auto] overflow-hidden bg-still-cream text-still-ink lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-x-10 lg:pr-0">
+        <h2 className="order-1 mb-6 max-w-5xl pl-5 font-heading text-5xl leading-[0.95] tracking-tight sm:mb-14 sm:pl-10 sm:text-7xl lg:col-start-1 lg:row-start-1 lg:mb-0 lg:self-start lg:pl-12 lg:text-9xl">Team HQ</h2>
+        <figure className="landing-team-image relative order-2 mx-0 self-end overflow-hidden bg-still-sand lg:col-start-2 lg:row-start-1 lg:ml-0 lg:mr-0 lg:aspect-auto lg:h-full lg:min-h-0">
           <img
             src="/images/project-manager-cat.webp"
             alt="A very serious tabby cat in a suit working at a laptop."
@@ -212,13 +222,18 @@ function LandingPage() {
             <a href="https://easy-peasy.ai/ai-image-generator/images/professional-cat-working-laptop-office">Image source: Easy-Peasy.AI</a>
           </figcaption>
         </figure>
-        <div className="order-3 flex flex-col justify-end px-2 py-3 sm:px-10 sm:py-8 lg:z-10 lg:col-start-1 lg:row-start-1 lg:px-12 lg:pt-40 lg:pb-14">
-          <p className="max-w-2xl font-sans text-2xl leading-[1.2] tracking-tight sm:text-3xl lg:text-5xl">Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans.</p>
-          <button type="button" onClick={openLogin} className="mt-4 inline-flex min-h-11 w-fit items-center gap-2 bg-still-ink px-4 py-3 text-sm font-medium text-still-cream transition-colors hover:bg-still-terracotta-dark sm:mt-7">Give the cat a task <ArrowUpRight className="size-4" /></button>
+        <div className="landing-team-copy order-3 flex flex-col justify-end lg:col-start-1 lg:row-start-1 lg:self-end">
+          <p aria-label={teamCopy} className="max-w-6xl text-left text-3xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl">
+            {teamWords.map((word, index) => {
+              const opacity = Math.max(0.18, Math.min(1, teamScrollProgress * teamWords.length * 1.25 - index + 1))
+              return <span key={`${word}-${index}`} aria-hidden="true" className="mr-[0.22em] inline-block transition-opacity duration-200 motion-reduce:transition-none" style={{ opacity }}>{word}</span>
+            })}
+          </p>
+          <button type="button" onClick={openLogin} className="mt-6 inline-flex min-h-11 w-fit items-center gap-2 bg-still-ink px-4 py-3 text-sm font-medium text-still-cream transition-colors hover:bg-still-terracotta-dark sm:mt-8">Give the cat a task <ArrowUpRight className="size-4" /></button>
         </div>
       </section>
 
-      <footer aria-label="Site footer" className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-still-terracotta px-6 pb-6 pt-8 text-still-cream sm:px-10 sm:pb-8 sm:pt-10 lg:px-12">
+      <footer aria-label="Site footer" className="landing-footer relative flex min-h-[82svh] flex-col justify-between overflow-hidden bg-still-terracotta text-still-cream">
         <div className="relative z-10 flex items-start justify-between gap-6">
           <a href="#top" className="font-heading text-xl tracking-tight text-still-ink sm:text-2xl">TASK MANAGER<span className="ml-2 inline-block size-2 rounded-full bg-studio-blue align-middle" /></a>
           <button type="button" onClick={openLogin} className="inline-flex items-center gap-2 bg-still-ink px-3 py-2 text-xs font-medium text-still-cream transition-colors hover:bg-still-ink-secondary sm:px-4 sm:text-sm">Sign in <ArrowUpRight className="size-4" /></button>

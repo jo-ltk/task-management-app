@@ -143,3 +143,102 @@
   :focus-visible { outline: 2px solid var(--still-terracotta); outline-offset: 2px; }
   ::selection { background: var(--still-terracotta); color: var(--still-paper); }
 }
+
+@layer components {
+  .landing-container {
+    width: min(100% - 2.5rem, 88rem);
+    margin-inline: auto;
+  }
+
+  .landing-section {
+    padding-block: clamp(4.5rem, 10vw, 9rem);
+  }
+
+  .landing-heading {
+    max-width: 64rem;
+    margin-top: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(3rem, 7vw, 7.5rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+
+  .landing-flow-content {
+    padding-block: clamp(5rem, 12vw, 11rem);
+  }
+
+  .landing-hero {
+    font-family: var(--font-sans);
+  }
+
+  .landing-team {
+    row-gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .landing-team-copy {
+    width: min(100% - 2.5rem, 88rem);
+    margin-inline: auto;
+    padding-bottom: 0;
+  }
+
+  .landing-team-image {
+    width: 100%;
+    height: 46svh;
+    min-height: 16rem;
+    margin: 0;
+  }
+
+  .landing-footer {
+    padding: clamp(1.5rem, 4vw, 3rem) max(1.25rem, calc((100vw - 88rem) / 2));
+  }
+
+  .landing-footer > .grid {
+    width: 100%;
+  }
+
+  .scroll-reveal {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-distance, 28px), 0);
+    transition: opacity 760ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  @media (min-width: 1024px) {
+    .landing-team-copy {
+      width: calc(100% - max(1.25rem, (100vw - 88rem) / 2));
+      margin: 0 0 0 max(1.25rem, calc((100vw - 88rem) / 2));
+      padding: 0 2.5rem clamp(1.5rem, 4vw, 3rem) 0;
+    }
+
+    .landing-team-image {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .landing-container,
+    .landing-team-copy {
+      width: calc(100% - 2rem);
+    }
+  }
+
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-reveal,
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      will-change: auto;
+    }
+  }
+}
