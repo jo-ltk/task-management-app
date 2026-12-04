@@ -199,9 +199,9 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="team" className="grid grid-cols-1 bg-still-cream text-still-ink lg:min-h-screen lg:grid-cols-2">
-        <h2 className="order-1 px-5 pt-4 font-sans text-6xl leading-none tracking-tight sm:px-10 sm:pt-6 lg:hidden">Team HQ</h2>
-        <figure className="relative order-2 mx-5 mt-3 aspect-[4/3] overflow-hidden bg-still-sand sm:mx-10 sm:mt-4 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:aspect-auto lg:min-h-screen">
+      <section id="team" className="relative isolate grid grid-cols-1 overflow-hidden bg-still-cream text-still-ink lg:min-h-screen lg:grid-cols-2">
+        <h2 className="order-1 px-5 pt-4 font-sans text-6xl leading-none tracking-tight sm:px-10 sm:pt-6 lg:absolute lg:left-8 lg:top-[-0.08em] lg:z-0 lg:whitespace-nowrap lg:px-0 lg:pt-0 lg:text-[clamp(7rem,16vw,22rem)] lg:font-light lg:leading-[0.72] lg:tracking-[-0.07em] lg:text-still-ink/55">Team HQ</h2>
+        <figure className="relative order-2 mx-5 mt-3 aspect-[4/3] overflow-hidden bg-still-sand sm:mx-10 sm:mt-4 lg:z-10 lg:col-start-2 lg:row-start-1 lg:ml-0 lg:mr-[clamp(2rem,3vw,5rem)] lg:mt-[clamp(5rem,8vw,9rem)] lg:mb-0 lg:aspect-auto lg:h-[calc(100svh-8rem)] lg:min-h-[34rem]">
           <img
             src="/images/project-manager-cat.webp"
             alt="A very serious tabby cat in a suit working at a laptop."
@@ -212,8 +212,8 @@ function LandingPage() {
             <a href="https://easy-peasy.ai/ai-image-generator/images/professional-cat-working-laptop-office">Image source: Easy-Peasy.AI</a>
           </figcaption>
         </figure>
-        <div className="order-3 flex flex-col justify-end px-5 py-5 sm:px-10 sm:py-8 lg:col-start-1 lg:row-start-1 lg:px-12 lg:py-16">
-          <p className="max-w-2xl font-sans text-2xl leading-[1.2] tracking-tight sm:text-3xl lg:text-4xl">Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans.</p>
+        <div className="order-3 flex flex-col justify-end px-5 py-5 sm:px-10 sm:py-8 lg:z-10 lg:col-start-1 lg:row-start-1 lg:px-12 lg:pt-40 lg:pb-14">
+          <p className="max-w-2xl font-sans text-2xl leading-[1.2] tracking-tight sm:text-3xl lg:text-5xl">Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans.</p>
           <button type="button" onClick={openLogin} className="mt-7 inline-flex min-h-11 w-fit items-center gap-2 bg-still-ink px-4 py-3 text-sm font-medium text-still-cream transition-colors hover:bg-still-terracotta-dark">Give the cat a task <ArrowUpRight className="size-4" /></button>
         </div>
       </section>
