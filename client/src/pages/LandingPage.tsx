@@ -5,6 +5,24 @@ import { LoginPanel } from '@/pages/LoginPage'
 import DashboardPage from '@/pages/DashboardPage'
 import { useApp } from '@/context/app-context'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import LandingButton from '@/components/landing/LandingButton'
+
+const navLinks = [
+  { href: '#ideas', label: 'Features' },
+  { href: '#flow', label: 'How it works' },
+  { href: '#studio', label: 'About' },
+]
+
+const footerLink = 'font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl'
+
+function FooterHeading({ number, label }: { number: string; label: string }) {
+  return (
+    <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90">
+      <span className="grid size-7 place-items-center bg-still-cream/15">{number}</span>
+      <span className="rounded-full bg-still-cream/15 px-3 py-1.5">{label}</span>
+    </p>
+  )
+}
 
 const principles = [
   {
@@ -135,19 +153,19 @@ function LandingPage() {
 
         <nav className="absolute right-4 top-4 z-20 flex items-start gap-1 bg-still-ink/15 p-1 backdrop-blur-sm sm:right-8 sm:top-8">
           <div className="hidden items-center gap-1 md:flex">
-            <a href="#ideas" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">Features</a>
-            <a href="#flow" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">How it works</a>
-            <a href="#studio" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">About</a>
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">{link.label}</a>
+            ))}
           </div>
           <div className="relative md:hidden">
             <button type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen((open) => !open)} className="bg-still-ink/40 px-4 py-2.5 text-sm font-medium text-still-cream transition-colors hover:bg-still-ink/60">{menuOpen ? 'Close' : 'Menu'}</button>
             {menuOpen && <div id="hero-menu" className="absolute right-0 top-full mt-1 grid min-w-40 gap-1 bg-still-ink/90 p-2 text-sm shadow-lg backdrop-blur-sm">
-              <a href="#ideas" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">Features</a>
-              <a href="#flow" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">How it works</a>
-              <a href="#studio" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">About</a>
+              {navLinks.map((link) => (
+                <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">{link.label}</a>
+              ))}
             </div>}
           </div>
-          <button type="button" onClick={openLogin} className="inline-flex items-center gap-2 bg-still-cream px-3 py-2.5 text-sm font-medium text-still-ink transition-colors hover:bg-still-sand sm:px-4">Sign in <ArrowUpRight className="size-4" /></button>
+          <LandingButton onClick={openLogin} className="px-3 py-2.5 text-sm transition-colors hover:bg-still-sand sm:px-4">Sign in</LandingButton>
         </nav>
 
         <h1 className="pointer-events-none absolute inset-0 font-heading leading-[0.78] tracking-[-0.04em] text-still-cream">
@@ -157,7 +175,7 @@ function LandingPage() {
         <div className="absolute inset-x-3 bottom-8 z-10 flex items-end justify-between gap-2 sm:inset-x-8 sm:bottom-10 md:inset-x-12 md:bottom-12">
           <div className="max-w-[52%] md:max-w-[min(32vw,24rem)]">
             <p className="mb-3 text-sm leading-tight drop-shadow sm:mb-4 sm:text-base md:text-lg"><span className="block">Plan tasks clearly.</span><span className="block">Keep projects moving.</span></p>
-            <button type="button" onClick={openLogin} className="inline-flex items-center gap-1 whitespace-nowrap bg-still-cream px-2.5 py-2.5 text-[10px] font-medium text-still-ink transition-transform hover:-translate-y-0.5 sm:gap-2 sm:px-4 sm:text-sm">Open your Task Manager <ArrowUpRight className="size-3.5 sm:size-4" /></button>
+            <LandingButton onClick={openLogin} arrow={false} className="gap-1 whitespace-nowrap px-2.5 py-2.5 text-[10px] transition-transform hover:-translate-y-0.5 sm:gap-2 sm:px-4 sm:text-sm">Open your Task Manager <ArrowUpRight className="size-3.5 sm:size-4" /></LandingButton>
           </div>
           <span aria-hidden="true" className="whitespace-nowrap text-right font-heading text-[clamp(1.5rem,9vw,9rem)] leading-[0.78] tracking-[-0.04em] sm:text-[clamp(3rem,9vw,9rem)]">MANAGER</span>
         </div>
@@ -208,9 +226,7 @@ function LandingPage() {
         <div aria-hidden="true" className="absolute inset-0 z-0 bg-still-ink/50" />
         <div className="relative z-10 flex flex-col items-center gap-8 px-5 text-center sm:gap-10">
           <h2 className="max-w-5xl font-heading text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">Ready to get organized?</h2>
-          <button type="button" onClick={openLogin} className="inline-flex min-h-12 items-center justify-center gap-2 bg-still-cream px-7 py-3 font-medium text-still-ink transition-colors hover:bg-still-sand">
-            Sign in <ArrowUpRight className="size-4" />
-          </button>
+          <LandingButton onClick={openLogin} className="min-h-12 justify-center px-7 py-3 transition-colors hover:bg-still-sand">Sign in</LandingButton>
         </div>
       </section>
 
@@ -236,14 +252,7 @@ function LandingPage() {
             Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans. Somehow, every project stays on track when this much professional supervision is involved.
           </p>
 
-          <button
-            type="button"
-            onClick={openLogin}
-            className="mt-7 flex items-center gap-2 bg-still-ink px-3 py-2 text-sm font-medium text-still-cream"
-          >
-            Give the cat a task
-            <ArrowUpRight className="size-4" />
-          </button>
+          <LandingButton variant="dark" onClick={openLogin} className="mt-7 flex px-3 py-2 text-sm">Give the cat a task</LandingButton>
         </div>
       </section>
 
@@ -251,31 +260,31 @@ function LandingPage() {
       <footer aria-label="Site footer" className="landing-footer relative flex min-h-[82svh] flex-col justify-between overflow-hidden bg-still-terracotta text-still-cream">
         <div className="relative z-10 flex items-start justify-between gap-6">
           <a href="#top" className="font-heading text-xl tracking-tight text-still-ink sm:text-2xl">TASK MANAGER<span className="ml-2 inline-block size-2 rounded-full bg-studio-blue align-middle" /></a>
-          <button type="button" onClick={openLogin} className="inline-flex items-center gap-2 bg-still-ink px-3 py-2 text-xs font-medium text-still-cream transition-colors hover:bg-still-ink-secondary sm:px-4 sm:text-sm">Sign in <ArrowUpRight className="size-4" /></button>
+          <LandingButton variant="dark" onClick={openLogin} className="px-3 py-2 text-xs transition-colors hover:bg-still-ink-secondary sm:px-4 sm:text-sm">Sign in</LandingButton>
         </div>
 
         <div className="relative z-10 grid gap-9 py-16 sm:grid-cols-2 sm:gap-8 sm:py-20 lg:grid-cols-3 lg:py-24">
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">1</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Explore</span></p>
+            <FooterHeading number="1" label="Explore" />
             <nav aria-label="Explore" className="grid justify-items-start gap-1">
-              <a href="#ideas" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Features</a>
-              <a href="#flow" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">How it works</a>
-              <a href="#studio" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Get started</a>
+              <a href="#ideas" className={footerLink}>Features</a>
+              <a href="#flow" className={footerLink}>How it works</a>
+              <a href="#studio" className={footerLink}>Get started</a>
             </nav>
           </div>
 
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">2</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Your workspace</span></p>
+            <FooterHeading number="2" label="Your workspace" />
             <nav aria-label="Workspace" className="grid justify-items-start gap-1">
-              <button type="button" onClick={openLogin} className="font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Plan tasks</button>
-              <button type="button" onClick={openLogin} className="font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Track progress</button>
+              <button type="button" onClick={openLogin} className={footerLink}>Plan tasks</button>
+              <button type="button" onClick={openLogin} className={footerLink}>Track progress</button>
             </nav>
           </div>
 
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">3</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Say hello</span></p>
+            <FooterHeading number="3" label="Say hello" />
             <p className="max-w-sm font-sans text-2xl leading-tight tracking-tight sm:text-3xl">Ready to get your team organized?</p>
-            <button type="button" onClick={openLogin} className="mt-5 inline-flex items-center gap-2 border-b border-still-cream/60 pb-1 text-sm font-medium transition-opacity hover:opacity-70">Open your workspace <ArrowUpRight className="size-4" /></button>
+            <LandingButton variant="link" onClick={openLogin} className="mt-5 border-b border-still-cream/60 pb-1 text-sm transition-opacity hover:opacity-70">Open your workspace</LandingButton>
           </div>
         </div>
 
