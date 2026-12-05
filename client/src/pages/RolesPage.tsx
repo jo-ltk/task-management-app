@@ -1,4 +1,5 @@
 import { Check, Minus, Shield, User as UserIcon } from 'lucide-react'
+import PageHeader from '@/components/shared/PageHeader'
 import UserAvatar from '@/components/shared/UserAvatar'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -18,12 +19,7 @@ function RolesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-heading text-3xl tracking-tight md:text-4xl">Roles</h2>
-        <p className="text-sm text-muted-foreground">
-          Role permissions are fixed. Change a user's role from the Users page.
-        </p>
-      </div>
+      <PageHeader title="Roles" description="Role permissions are fixed. Change a user's role from the Users page." />
 
       <div className="grid gap-4 md:grid-cols-2">
         {roles.map(({ role, description, icon: Icon }) => {

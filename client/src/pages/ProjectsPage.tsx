@@ -4,6 +4,7 @@ import { FolderKanban, MoreHorizontal, Pencil, Plus, Trash2, Users } from 'lucid
 import ProjectFormDialog from '@/components/projects/ProjectFormDialog'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
 import EmptyState from '@/components/shared/EmptyState'
+import PageHeader from '@/components/shared/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -13,18 +14,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/app-context'
 import { formatDate } from '@/lib/format'
 import type { Project } from '@/types/project'
 
 function ProjectsPage() {
-  const { isAdmin, projects, tasks, selectedProjectId, selectProject, deleteProject, isLoading } = useApp()
+  const { isAdmin, projects, tasks, selectedProjectId, selectProject, deleteProject } = useApp()
   const navigate = useNavigate()
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | undefined>()
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   const openCreate = () => {
     setEditingProject(undefined)
@@ -36,34 +37,31 @@ function ProjectsPage() {
     setFormOpen(true)
   }
 
+  const askDelete = (project: Project) => {
+    setProjectToDelete(project)
+    setDeleteOpen(true)
+  }
+
   const openProject = (project: Project) => {
     selectProject(project.id)
     navigate(`/projects/${project.id}`)
   }
 
+  const newProjectButton = (
+    <Button onClick={openCreate}>
+      <Plus /> New project
+    </Button>
+  )
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="font-heading text-3xl tracking-tight md:text-4xl">Projects</h2>
-          <p className="text-sm text-muted-foreground">
-            {isAdmin ? 'All projects in the workspace.' : 'Projects you are a member of.'}
-          </p>
-        </div>
-        {isAdmin && (
-          <Button onClick={openCreate}>
-            <Plus /> New project
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Projects"
+        description={isAdmin ? 'All projects in the workspace.' : 'Projects you are a member of.'}
+        action={isAdmin && newProjectButton}
+      />
 
-      {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2].map((item) => (
-            <Skeleton key={item} className="h-40 w-full" />
-          ))}
-        </div>
-      ) : projects.length === 0 ? (
+      {projects.length === 0 ? (
         <EmptyState
           icon={FolderKanban}
           title="No projects yet"
@@ -72,13 +70,7 @@ function ProjectsPage() {
               ? 'Create your first project to start organizing tasks.'
               : 'You are not a member of any project yet. Ask an admin to add you.'
           }
-          action={
-            isAdmin ? (
-              <Button onClick={openCreate}>
-                <Plus /> New project
-              </Button>
-            ) : undefined
-          }
+          action={isAdmin && newProjectButton}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -104,7 +96,7 @@ function ProjectsPage() {
                           <DropdownMenuItem onSelect={() => openEdit(project)}>
                             <Pencil /> Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem variant="destructive" onSelect={() => setProjectToDelete(project)}>
+                          <DropdownMenuItem variant="destructive" onSelect={() => askDelete(project)}>
                             <Trash2 /> Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -116,7 +108,7 @@ function ProjectsPage() {
                 <CardContent className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   {project.id === selectedProjectId && <Badge>Selected</Badge>}
                   <Badge variant="secondary">
-                    <Users /> {project.memberIds.length} members
+                    <Users /> {project.memberIds.length} {project.memberIds.length === 1 ? 'member' : 'members'}
                   </Badge>
                   <Badge variant="outline">
                     {completed}/{projectTasks.length} done
@@ -131,14 +123,13 @@ function ProjectsPage() {
 
       <ProjectFormDialog open={formOpen} onOpenChange={setFormOpen} project={editingProject} />
       <ConfirmDialog
-        open={projectToDelete !== null}
-        onOpenChange={(open) => !open && setProjectToDelete(null)}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
         title="Delete project?"
         description={`"${projectToDelete?.name}" and all of its tasks will be permanently removed.`}
         confirmLabel="Delete project"
         onConfirm={() => {
-          if (projectToDelete) deleteProject(projectToDelete.id)
-          setProjectToDelete(null)
+          if (projectToDelete) void deleteProject(projectToDelete.id)
         }}
       />
     </div>
