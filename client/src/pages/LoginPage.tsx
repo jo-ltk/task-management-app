@@ -23,6 +23,8 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
   const [loginError, setLoginError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  // Optional: set VITE_DEMO_PASSWORD at build time to fill the demo password too.
+  const demoPassword = import.meta.env.VITE_DEMO_PASSWORD ?? ''
   const demoAccounts = [
     { role: 'Admin', name: 'Mia Torres', email: 'mia@taskflow.dev' },
     { role: 'User', name: 'Ava Chen', email: 'ava@taskflow.dev' },
@@ -128,7 +130,7 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
                 type="button"
                 onClick={() => {
                   setEmail(account.email)
-                  setPassword('')
+                  setPassword(demoPassword)
                   setLoginError('')
                 }}
                 className="rounded-sm border border-border bg-background/50 p-3 text-left transition-colors hover:border-primary/60 hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-primary"
