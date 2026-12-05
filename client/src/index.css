@@ -510,16 +510,21 @@
  * which is what left a gap and a rounded outline above the form on phones.
  */
 .login-screen-mobile {
-  grid-template-rows: auto minmax(0, 1fr);
+  /* The photo takes whatever height the form leaves, so there is no dead space at the bottom. */
+  grid-template-rows: minmax(min(57vw, 32dvh), 1fr) auto;
   overflow-y: auto;
 }
 
 .login-screen-mobile .login-photo-wrap {
-  height: min(57vw, 42dvh);
+  position: relative;
+  height: auto;
+  min-height: 0;
   overflow: hidden;
 }
 
 .login-screen-mobile .login-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -528,7 +533,7 @@
 
 .login-screen-mobile .login-form-panel {
   overflow: visible;
-  padding: 0 0 max(1rem, env(safe-area-inset-bottom));
+  padding: 0 0 max(1.5rem, env(safe-area-inset-bottom));
 }
 
 .login-screen-mobile .login-form-panel > .login-card {
@@ -583,10 +588,6 @@
 }
 
 @media (max-height: 640px) {
-  .login-screen-mobile .login-photo-wrap {
-    height: min(45vw, 32dvh);
-  }
-
   .login-screen-mobile .login-card [data-slot="card-title"] {
     font-size: 2rem;
   }
