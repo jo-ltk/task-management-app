@@ -4,7 +4,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   useDroppable,
   useSensor,
@@ -29,9 +29,9 @@ function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
   const { startMove, moveTask, finishMove, cancelMove } = useApp()
   const [activeTask, setActiveTask] = useState<Task | null>(null)
 
-  // A small drag distance lets a plain click still open the task.
+  // A click still opens the task, and on touch screens a long press starts the drag so swiping scrolls the board.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
     useSensor(KeyboardSensor),
   )
