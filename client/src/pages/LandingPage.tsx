@@ -35,7 +35,7 @@ const principles = [
   {
     number: '02',
     title: 'Track progress',
-    description: 'Move tasks through Todo, In Progress and Completed. Use the board or list to see where the work stands.',
+    description: 'Move tasks through Pending, In Progress and Completed. Use the board or list to see where the work stands.',
     icon: Workflow,
     surface: 'bg-still-terracotta text-still-cream md:mt-[5vh]',
   },

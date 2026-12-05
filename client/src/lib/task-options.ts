@@ -9,7 +9,7 @@ export interface Option {
 export const statuses: TaskStatus[] = ['todo', 'in-progress', 'completed']
 
 export const statusLabels: Record<TaskStatus, string> = {
-  todo: 'Todo',
+  todo: 'Pending',
   'in-progress': 'In Progress',
   completed: 'Completed',
 }

@@ -10,6 +10,7 @@ A project and task management app for teams. Administrators manage users, projec
 - Admin and User roles with server-side role and project permission checks
 - Project creation and management, including member management (Admin)
 - Task creation, editing, assignment, status and priority changes, and deletion
+- Task statuses: Pending, In Progress and Completed (the API stores them as `todo`, `in-progress` and `completed`)
 - Task search, filtering, and sorting
 - Drag-and-drop task movement and ordering, saved to PostgreSQL
 - Real-time task and project membership events with Socket.IO

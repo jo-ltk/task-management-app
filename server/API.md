@@ -37,7 +37,7 @@ Tasks can only be assigned to **active members** of the task's project.
 
 ```ts
 type Role = 'admin' | 'user'
-type TaskStatus = 'todo' | 'in-progress' | 'completed'
+type TaskStatus = 'todo' | 'in-progress' | 'completed' // the UI shows 'todo' as "Pending"
 type TaskPriority = 'low' | 'medium' | 'high'
 
 interface User { id; name; email; role: Role; isActive: boolean; createdAt; updatedAt }
