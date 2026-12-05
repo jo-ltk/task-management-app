@@ -4,6 +4,8 @@
 
 The initial audit reviewed the client and server source trees, app entry points, route registrations, controllers, services, middleware, validation schemas, API wrappers, types, tests, Prisma schema and migrations, seed script, package manifests, Vite and TypeScript configuration, API documentation, Postman collection, and README. The follow-up refactor changed 10 source files. The file-by-file checklist below covers 123 TypeScript, TSX, Prisma, SQL, and migration-lock files.
 
+The subsequent cleanup rechecked the current repository (the Git worktree was clean at the start), including all tracked project files outside generated dependencies and build output. It removed one confirmed dead frontend placeholder component. No packages, routes, database objects, migrations, API contracts, assets, or user-facing behavior were removed. The earlier refactor summary above is historical; the checklist row and latest results below include the current cleanup.
+
 The refactor simplified shared task state and filtering, responsive breakpoint state, task ordering, and project updates, and fixed due-date updates in the task edit flow. The remaining UI components, screens, styles, hooks, API modules, validation, and backend handlers were left intact where their implementation was already direct or where complexity protects a real behavior. All declared dependencies remain in use. No API endpoint, database field, migration, or file was removed. No confirmed security defect required a change.
 
 Existing user edits were present before this audit in `client/src/pages/LandingPage.tsx`, `server/src/services/access.service.ts`, `server/src/services/auth.service.ts`, and `server/src/services/task.service.ts`. They were preserved.
@@ -16,11 +18,11 @@ Existing user edits were present before this audit in `client/src/pages/LandingP
 - Server `npm run lint`: passed.
 - Server `npm run build`: passed; Prisma Client generated and TypeScript compiled.
 - Server `npm run db:check`: passed; no difference between the database schema and Prisma schema.
-- Server `npm test`: could not start. Vitest's global setup failed while running `prisma migrate deploy` against the configured isolated `test` schema, before any tests ran. The database was not reset or otherwise changed by this audit.
+- Server `npm test`: could not start. Vitest's global setup failed while running `prisma migrate deploy` against the configured isolated `test` schema, before any tests ran. No reset command was run.
 
 ### Files changed or removed
 
-Source changes are listed by the checklist below. This report was also updated. No dependencies, API endpoints, database tables, columns, or migration history were changed. There were no files removed.
+Removed `client/src/components/auth/ForgotPasswordDialog.tsx` after confirming it had no import, route, or runtime references and only presented a “coming soon” placeholder. `INTERVIEW_READINESS.md` was updated. No dependencies, API endpoints, database tables, columns, or migration history were changed.
 
 ### Security and design review
 
@@ -195,7 +197,7 @@ Scope: every TypeScript/TSX file under `client/src`, every TypeScript file under
 | ALREADY SIMPLE | `client/src/api/tasks.ts` | Frontend tasks API requests and response types | `listTasks`, `createTask`, `updateTask`, `changeStatus`, `moveTask`, `deleteTask` |
 | ALREADY SIMPLE | `client/src/api/users.ts` | Frontend users API requests and response types | `listUsers`, `createUser`, `updateUser`, `changeRole`, `changeStatus` |
 | ALREADY SIMPLE | `client/src/App.tsx` | App application entry point or configuration | `App` |
-| ALREADY SIMPLE | `client/src/components/auth/ForgotPasswordDialog.tsx` | Reusable ForgotPasswordDialog interface component | `ForgotPasswordDialog` |
+| REMOVED | `client/src/components/auth/ForgotPasswordDialog.tsx` | Unreferenced “coming soon” password reset placeholder; no implemented reset flow or API exists | `ForgotPasswordDialog` |
 | ALREADY SIMPLE | `client/src/components/layout/AdminRoute.tsx` | Reusable AdminRoute interface component | `AdminRoute` |
 | ALREADY SIMPLE | `client/src/components/layout/AppLayout.tsx` | Reusable AppLayout interface component | `AppLayout` |
 | ALREADY SIMPLE | `client/src/components/projects/ProjectFormDialog.tsx` | Reusable ProjectFormDialog interface component | `ProjectFormDialog`, `ProjectForm`, `handleSubmit` |
@@ -314,6 +316,20 @@ Scope: every TypeScript/TSX file under `client/src`, every TypeScript file under
 | ALREADY SIMPLE | `server/tests/users.test.ts` | Users Test integration test coverage or test setup | — |
 
 ### Refactor completion
+
+### Cleanup completion (2026-12-05)
+
+- Files in repository inventory inspected: 140 (excluding `node_modules`, generated Prisma client, and build output).
+- Unnecessary files removed: 1 (`ForgotPasswordDialog.tsx`).
+- Unused functions, components, dependencies, and duplicate implementations removed: 0 beyond the component file above.
+- Debugging code removed: 0; remaining server console output is operational startup/shutdown and seed status/error reporting.
+- Files modified: `INTERVIEW_READINESS.md`.
+- Files deleted: `client/src/components/auth/ForgotPasswordDialog.tsx`.
+- Dependencies removed: none; declared packages are referenced by source, config, build, or scripts.
+- Database models, fields, migrations, API endpoints, assets, routes, and test files retained as required or because their runtime/historical role remains relevant.
+- Blocked: full test execution; Vitest global setup's `prisma migrate deploy` failed with an opaque schema engine error against the configured test schema before tests ran.
+- No other confirmed safe deletion candidates found. Optional demo seeding and its corresponding login shortcuts are documented features and were retained.
+
 
 - Relevant files found and inspected: 123.
 - Source files simplified: 10.
