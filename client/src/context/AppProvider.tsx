@@ -23,12 +23,21 @@ import type { Task, TaskPosition, TaskStatus } from '@/types/task'
 import type { User } from '@/types/user'
 import { AppContext, type AppContextValue } from './app-context'
 
-function memberToUser({ joinedAt, ...member }: ProjectMember): User {
-  return { ...member, createdAt: joinedAt }
+// Adds project members to the user list, skipping users already in it.
+function addMembers(list: User[], members: ProjectMember[]) {
+  const result = [...list]
+  for (const { joinedAt, ...member } of members) {
+    if (!result.some((user) => user.id === member.id)) result.push({ ...member, createdAt: joinedAt })
+  }
+  return result
 }
 
-function addUserIfMissing(list: User[], user: User) {
-  return list.some((item) => item.id === user.id) ? list : [...list, user]
+// Only the name and email fields that really changed (the API stores emails in lower case).
+function accountChanges(user: User, values: { name: string; email: string }) {
+  const changes: { name?: string; email?: string } = {}
+  if (values.name !== user.name) changes.name = values.name
+  if (values.email.toLowerCase() !== user.email) changes.email = values.email
+  return changes
 }
 
 function addMemberId(list: Project[], projectId: string, userId: string) {
@@ -48,9 +57,7 @@ function removeMemberId(list: Project[], projectId: string, userId: string) {
 // Normal users cannot list all users, so their list is built from project members.
 async function loadUsersFromMembers(projects: Project[], self: User) {
   const memberLists = await Promise.all(projects.map((project) => projectsApi.listMembers(project.id)))
-  let list: User[] = [self]
-  for (const member of memberLists.flat()) list = addUserIfMissing(list, memberToUser(member))
-  return list
+  return addMembers([self], memberLists.flat())
 }
 
 interface DragState {
@@ -210,14 +217,14 @@ function AppProvider({ children }: { children: ReactNode }) {
           .then(([project, projectTasks, members]) => {
             setProjects((current) => [...current.filter((item) => item.id !== project.id), project])
             setTasks((current) => replaceProjectTasks(current, projectId, projectTasks))
-            setUsers((current) => members.reduce((list, item) => addUserIfMissing(list, memberToUser(item)), current))
+            setUsers((current) => addMembers(current, members))
             notify(`You were added to ${project.name}`)
           })
           .catch(() => undefined)
         return
       }
       setProjects((current) => addMemberId(current, projectId, member.id))
-      setUsers((current) => addUserIfMissing(current, memberToUser(member)))
+      setUsers((current) => addMembers(current, [member]))
     })
 
     socket.on('project:member_removed', ({ projectId, userId: removedId }: { projectId: string; userId: string }) => {
@@ -283,9 +290,7 @@ function AppProvider({ children }: { children: ReactNode }) {
     },
     updateProfile: async (values) => {
       if (!currentUser) return
-      const changes: { name?: string; email?: string } = {}
-      if (values.name !== currentUser.name) changes.name = values.name
-      if (values.email.toLowerCase() !== currentUser.email) changes.email = values.email
+      const changes = accountChanges(currentUser, values)
       if (Object.keys(changes).length === 0) return
       replaceUser(await authApi.updateMe(changes))
       toast.success('Profile updated')
@@ -412,7 +417,7 @@ function AppProvider({ children }: { children: ReactNode }) {
       run(async () => {
         const member = await projectsApi.addMember(projectId, memberId)
         setProjects((current) => addMemberId(current, projectId, member.id))
-        setUsers((current) => addUserIfMissing(current, memberToUser(member)))
+        setUsers((current) => addMembers(current, [member]))
         toast.success(`${member.name} added to the project`)
       }),
     removeMember: (projectId, memberId) =>
@@ -437,9 +442,7 @@ function AppProvider({ children }: { children: ReactNode }) {
     updateUser: async (targetId, values) => {
       const user = users.find((item) => item.id === targetId)
       if (!user) return
-      const changes: { name?: string; email?: string; password?: string } = {}
-      if (values.name !== user.name) changes.name = values.name
-      if (values.email.toLowerCase() !== user.email) changes.email = values.email
+      const changes: { name?: string; email?: string; password?: string } = accountChanges(user, values)
       if (values.password) changes.password = values.password
       if (Object.keys(changes).length > 0) replaceUser(await usersApi.updateUser(targetId, changes))
       if (values.role !== user.role) replaceUser(await usersApi.changeRole(targetId, values.role))
