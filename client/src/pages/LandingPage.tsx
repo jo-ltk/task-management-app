@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, CheckCheck, ListTodo, Workflow } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { LoginPanel } from '@/pages/LoginPage'
 import DashboardPage from '@/pages/DashboardPage'
 import { useApp } from '@/context/app-context'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import LandingButton from '@/components/landing/LandingButton'
+import LoginPanel from '@/components/landing/LoginPanel'
 
 const navLinks = [
   { href: '#ideas', label: 'Features' },
@@ -62,37 +62,38 @@ function BackgroundVideo({ src }: { src: string }) {
   )
 }
 
+const mobileQuery = '(max-width: 900px)'
+const year = new Date().getFullYear()
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 function LandingPage() {
   const { currentUser } = useApp()
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 900px)').matches)
-  const [visibleCards, setVisibleCards] = useState<number[]>([])
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [loginOpen, setLoginOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(mobileQuery).matches)
+  const [visibleCards, setVisibleCards] = useState<number[]>(() => (reducedMotion() ? [0, 1, 2] : []))
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
+  // Set when a signed-out user was sent here from a page that needs a login.
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/dashboard'
 
   useEffect(() => {
-    const mobileViewport = window.matchMedia('(max-width: 900px)')
-    const updateViewport = () => setIsMobileViewport(mobileViewport.matches)
-    updateViewport()
-    mobileViewport.addEventListener('change', updateViewport)
-    return () => mobileViewport.removeEventListener('change', updateViewport)
+    const query = window.matchMedia(mobileQuery)
+    const update = () => setIsMobile(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
   }, [])
 
-  function clearSigninParam() {
-    const nextParams = new URLSearchParams(searchParams)
-    nextParams.delete('signin')
-    setSearchParams(nextParams, { replace: true })
-  }
-
+  // /?signin=1 opens the sign-in dialog, then the param is removed from the URL.
   useEffect(() => {
-    if (searchParams.get('signin') === '1') {
-      setLoginOpen(true)
-      clearSigninParam()
-    }
-  }, [searchParams])
+    if (searchParams.get('signin') !== '1') return
+    setLoginOpen(true)
+    const next = new URLSearchParams(searchParams)
+    next.delete('signin')
+    setSearchParams(next, { replace: true, state: location.state })
+  }, [searchParams, setSearchParams, location.state])
 
   useEffect(() => {
     if (!location.hash) return
@@ -118,12 +119,7 @@ function LandingPage() {
   }, [])
 
   useEffect(() => {
-    const cards = document.querySelectorAll('[data-principle-card]')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      setVisibleCards([0, 1, 2])
-      return
-    }
-
+    if (reducedMotion()) return
     const observer = new IntersectionObserver((entries) => {
       setVisibleCards((visible) => {
         const next = new Set(visible)
@@ -134,16 +130,11 @@ function LandingPage() {
       })
     }, { threshold: 0.35 })
 
-    cards.forEach((card) => observer.observe(card))
+    document.querySelectorAll('[data-principle-card]').forEach((card) => observer.observe(card))
     return () => observer.disconnect()
   }, [])
 
   if (currentUser) return <DashboardPage />
-
-  const handleLoginOpenChange = (open: boolean) => {
-    setLoginOpen(open)
-    if (!open && searchParams.has('signin')) clearSigninParam()
-  }
 
   const openLogin = () => setLoginOpen(true)
 
@@ -221,7 +212,7 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="studio" className="landing-section landing-cta relative isolate flex min-h-[72svh] items-center justify-center overflow-hidden bg-still-ink text-still-cream">
+      <section id="studio" className="landing-section relative isolate flex min-h-[72svh] items-center justify-center overflow-hidden bg-still-ink text-still-cream">
         <BackgroundVideo src={ctaVideoUrl} />
         <div aria-hidden="true" className="absolute inset-0 z-0 bg-still-ink/50" />
         <div className="relative z-10 flex flex-col items-center gap-8 px-5 text-center sm:gap-10">
@@ -295,7 +286,7 @@ function LandingPage() {
         </div>
 
         <div className="relative z-10 mt-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-still-cream/25 pt-4 text-xs text-still-cream/90 sm:text-sm">
-          <span>© {new Date().getFullYear()} Task Manager</span>
+          <span>© {year} Task Manager</span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="#top" className="transition-opacity hover:opacity-70">Back to top</a>
             <LandingButton variant="link" arrow={false} onClick={openLogin}>Sign in</LandingButton>
@@ -303,14 +294,14 @@ function LandingPage() {
         </div>
       </footer>
 
-      <Dialog open={loginOpen} onOpenChange={handleLoginOpenChange}>
-        <DialogContent className={isMobileViewport
+      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+        <DialogContent className={isMobile
           ? 'login-mobile-dialog overflow-hidden rounded-sm border-0 bg-transparent p-0 shadow-none'
           : 'login-dialog fixed top-1/2 left-1/2 z-50 h-[min(88dvh,52rem)] w-[min(94vw,72rem)] max-w-none -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-sm border-0 bg-transparent p-0 shadow-none'}>
           <DialogTitle className="sr-only">Sign in to Task Manager</DialogTitle>
-          <LoginPanel layout={isMobileViewport ? 'mobile' : 'desktop'} onSuccess={() => {
+          <LoginPanel mobile={isMobile} onSuccess={() => {
             setLoginOpen(false)
-            navigate('/dashboard', { replace: true })
+            navigate(redirectTo, { replace: true })
           }} />
         </DialogContent>
       </Dialog>
