@@ -28,9 +28,17 @@ export async function isProjectMember(projectId: string, userId: string, db: Db 
  * 404 (not 403) is used so users cannot discover projects they are not in.
  */
 export async function assertProjectAccess(user: AuthUser, projectId: string, db: Db = prisma): Promise<void> {
-  const allowed = isAdmin(user)
-    ? (await db.project.findUnique({ where: { id: projectId }, select: { id: true } })) !== null
-    : await isProjectMember(projectId, user.id, db);
+  let allowed = false
+
+  if (isAdmin(user)) {
+    const project = await db.project.findUnique({
+      where: { id: projectId },
+      select: { id: true },
+    })
+    allowed = project !== null
+  } else {
+    allowed = await isProjectMember(projectId, user.id, db)
+  }
 
   if (!allowed) throw notFound("Project not found");
 }

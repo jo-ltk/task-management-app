@@ -47,7 +47,11 @@ function TasksPage() {
   const members = users.filter((user) => project.memberIds.includes(user.id))
   const projectTasks = tasks.filter((task) => task.projectId === project.id)
   // The list view applies the status filter; the board shows every status as a column.
-  const visibleTasks = filterTasks(tasks, project.id, search, view === 'board' ? { ...filters, status: 'all' } : filters)
+  const visibleTasks = filterTasks(
+    projectTasks,
+    search,
+    view === 'board' ? { ...filters, status: 'all' } : filters,
+  )
 
   const openCreate = () => {
     setEditingTask(undefined)

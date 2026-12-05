@@ -16,7 +16,10 @@ export function hashPassword(password: string): Promise<string> {
 // same time whether or not the account exists.
 let dummyHash: string | null = null;
 async function getDummyHash() {
-  dummyHash ??= await bcrypt.hash("dummy-password-for-timing", config.bcryptRounds);
+  if (dummyHash === null) {
+    dummyHash = await bcrypt.hash("dummy-password-for-timing", config.bcryptRounds);
+  }
+
   return dummyHash;
 }
 

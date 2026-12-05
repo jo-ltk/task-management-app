@@ -10,11 +10,10 @@ export interface TaskFilters {
 
 export const emptyFilters: TaskFilters = { assigneeId: 'all', priority: 'all', status: 'all', sortBy: 'position', sortDirection: 'asc' }
 
-export function filterTasks(tasks: Task[], projectId: string, search: string, filters: TaskFilters) {
+export function filterTasks(tasks: Task[], search: string, filters: TaskFilters) {
   const query = search.trim().toLowerCase()
 
   const filtered = tasks.filter((task) => {
-    if (task.projectId !== projectId) return false
     if (filters.priority !== 'all' && task.priority !== filters.priority) return false
     if (filters.status !== 'all' && task.status !== filters.status) return false
     if (filters.assigneeId === 'unassigned' && task.assigneeId !== null) return false

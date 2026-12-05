@@ -217,7 +217,7 @@ function LandingPage() {
     
       <section
         id="locations"
-        className="grid grid-cols-1 overflow-hidden bg-still-cream text-still-ink lg:min-h-screen lg:grid-cols-2 lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:px-5 lg:pb-5"
+        className="grid grid-cols-1 overflow-hidden bg-still-cream text-still-ink lg:min-h-screen lg:grid-cols-2 lg:grid-rows-[1fr_auto] lg:gap-x-8 lg:pl-5 lg:pr-0 lg:pb-0"
       >
         <h2 className="order-1 px-5 pt-4 font-heading text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:col-start-1 lg:row-start-1 lg:px-8 lg:pt-12 lg:text-9xl">
           Team HQ

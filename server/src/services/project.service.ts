@@ -33,7 +33,6 @@ export async function getProject(user: AuthUser, id: string): Promise<ProjectDto
   return toProjectDto(project);
 }
 
-/** The creator is added as the first member, like in the frontend. */
 export async function createProject(
   actor: AuthUser,
   input: { name: string; description: string },
@@ -51,14 +50,11 @@ export async function createProject(
 }
 
 export async function updateProject(id: string, input: { name?: string; description?: string }): Promise<ProjectDto> {
-  await assertProjectExists(id);
   const project = await prisma.project.update({ where: { id }, data: input, include: withMemberIds });
   return toProjectDto(project);
 }
 
-/** Deletes the project with its tasks and memberships (cascade). */
 export async function deleteProject(id: string): Promise<void> {
-  await assertProjectExists(id);
   await prisma.project.delete({ where: { id } });
   closeProjectRoom(id);
 }
@@ -92,7 +88,6 @@ export async function addMember(projectId: string, userId: string): Promise<Proj
   return dto;
 }
 
-/** Removing a member also unassigns their tasks in that project. */
 export async function removeMember(projectId: string, userId: string): Promise<void> {
   await assertProjectExists(projectId);
 

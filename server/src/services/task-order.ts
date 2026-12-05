@@ -95,14 +95,18 @@ export async function relocateTask(
   const statuses = task.status === targetStatus ? [targetStatus] : [task.status, targetStatus];
   const rows = await getColumns(tx, task.projectId, statuses);
 
-  const idsIn = (status: DbStatus) => rows.filter((row) => row.status === status && row.id !== task.id).map((row) => row.id);
-
-  const target = idsIn(targetStatus);
+  const target = rows
+    .filter((row) => row.status === targetStatus && row.id !== task.id)
+    .map((row) => row.id);
   const index = Math.min(Math.max(targetIndex ?? target.length, 0), target.length);
   target.splice(index, 0, task.id);
 
   const columns: Partial<Record<DbStatus, string[]>> = { [targetStatus]: target };
-  if (task.status !== targetStatus) columns[task.status] = idsIn(task.status);
+  if (task.status !== targetStatus) {
+    columns[task.status] = rows
+      .filter((row) => row.status === task.status && row.id !== task.id)
+      .map((row) => row.id);
+  }
 
   return applyColumnOrder(tx, columns, rows);
 }

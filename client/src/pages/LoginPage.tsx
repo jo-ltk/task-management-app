@@ -19,7 +19,6 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const remember = false
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const [loginError, setLoginError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -51,7 +50,7 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
 
     setSubmitting(true)
     try {
-      await login(email, password, remember)
+      await login(email, password, false)
       if (onSuccess) onSuccess()
       else navigate(redirectTo, { replace: true })
     } catch (error) {
@@ -62,7 +61,6 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
   }
 
   return (
-    <>
       <div className={`login-screen ${layout === 'mobile' ? 'login-screen-mobile' : ''}`}>
         <section className="login-form-panel" aria-label="Sign in">
         <Card className="login-card w-full max-w-md border-0 bg-transparent shadow-none">
@@ -157,7 +155,6 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
           </div>
         </div>
       </div>
-    </>
   )
 }
 

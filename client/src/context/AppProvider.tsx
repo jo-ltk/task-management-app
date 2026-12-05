@@ -383,6 +383,7 @@ function AppProvider({ children }: { children: ReactNode }) {
       if (values.status !== task.status) changes.status = values.status
       if (values.priority !== task.priority) changes.priority = values.priority
       if (values.assigneeId !== task.assigneeId) changes.assigneeId = values.assigneeId
+      if (values.dueDate !== task.dueDate) changes.dueDate = values.dueDate
       if (Object.keys(changes).length === 0) return
       markOwn(taskId)
       const updated = await tasksApi.updateTask(taskId, changes)

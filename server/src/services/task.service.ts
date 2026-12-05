@@ -62,20 +62,26 @@ export async function listTasks(user: AuthUser, filters: TaskFilters): Promise<T
   // filters.projectId was access-checked above; otherwise limit to accessible projects.
   const projectFilter = filters.projectId ?? (accessible ? { in: accessible } : undefined);
 
-  const where: Prisma.TaskWhereInput = {
-    ...(projectFilter && { projectId: projectFilter }),
-    ...(filters.status && { status: toDbStatus(filters.status) }),
-    ...(filters.priority && { priority: filters.priority }),
-    ...(filters.assigneeId && {
-      assignedToId: filters.assigneeId === "unassigned" ? null : filters.assigneeId,
-    }),
-    ...(filters.search && {
-      OR: [
-        { title: { contains: filters.search, mode: "insensitive" } },
-        { description: { contains: filters.search, mode: "insensitive" } },
-      ],
-    }),
-  };
+  const where: Prisma.TaskWhereInput = {};
+
+  if (projectFilter) where.projectId = projectFilter;
+  if (filters.status) where.status = toDbStatus(filters.status);
+  if (filters.priority) where.priority = filters.priority;
+
+  if (filters.assigneeId) {
+    if (filters.assigneeId === "unassigned") {
+      where.assignedToId = null;
+    } else {
+      where.assignedToId = filters.assigneeId;
+    }
+  }
+
+  if (filters.search) {
+    where.OR = [
+      { title: { contains: filters.search, mode: "insensitive" } },
+      { description: { contains: filters.search, mode: "insensitive" } },
+    ];
+  }
 
   const tasks = await prisma.task.findMany({
     where,
