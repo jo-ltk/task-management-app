@@ -1,9 +1,12 @@
 import type { TaskPriority, TaskStatus } from '@/types/task'
 import type { Role } from '@/types/user'
 
-export const statuses: TaskStatus[] = ['todo', 'in-progress', 'completed']
+export interface Option {
+  value: string
+  label: string
+}
 
-export const priorities: TaskPriority[] = ['low', 'medium', 'high']
+export const statuses: TaskStatus[] = ['todo', 'in-progress', 'completed']
 
 export const statusLabels: Record<TaskStatus, string> = {
   todo: 'Todo',
@@ -17,13 +20,18 @@ export const priorityLabels: Record<TaskPriority, string> = {
   high: 'High',
 }
 
-export const priorityBadgeVariant = {
-  low: 'secondary',
-  medium: 'outline',
-  high: 'destructive',
-} as const
-
 export const roleLabels: Record<Role, string> = {
   admin: 'Admin',
   user: 'User',
 }
+
+export const statusOptions: Option[] = statuses.map((status) => ({ value: status, label: statusLabels[status] }))
+export const priorityOptions: Option[] = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' },
+]
+export const roleOptions: Option[] = [
+  { value: 'admin', label: 'Admin' },
+  { value: 'user', label: 'User' },
+]
