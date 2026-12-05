@@ -309,6 +309,15 @@
     box-sizing: border-box;
     border-radius: 0 !important;
     background: var(--still-cream);
+    /* Neutralise the dialog's Tailwind centering translate. Kept as variables
+       too, because the production CSS minifier folds `transform: none;
+       translate: none` into a single transform and drops `translate`. */
+    --tw-translate-x: 0 !important;
+    --tw-translate-y: 0 !important;
+  }
+
+  .login-mobile-dialog[data-slot="dialog-content"] {
+    translate: none !important;
   }
 
   .login-screen-mobile {
