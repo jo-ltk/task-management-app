@@ -43,7 +43,10 @@ function TaskForm({ task, onDone }: { task?: Task; onDone: () => void }) {
   const [saving, setSaving] = useState(false)
 
   const project = projects.find((item) => item.id === projectId)
-  const members = users.filter((user) => user.isActive && project?.memberIds.includes(user.id))
+  // Keep the current assignee in the list even if their account was deactivated.
+  const members = users.filter(
+    (user) => (user.isActive || user.id === task?.assigneeId) && project?.memberIds.includes(user.id),
+  )
   const projectOptions = projects.map((item) => ({ value: item.id, label: item.name }))
   const assigneeOptions = [
     { value: 'unassigned', label: 'Unassigned' },
