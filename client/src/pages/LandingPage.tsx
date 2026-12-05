@@ -140,7 +140,7 @@ function LandingPage() {
 
   return (
     <main className="overflow-x-clip bg-still-cream text-still-ink">
-      <section id="top" className="landing-hero relative min-h-[max(100svh,36rem)] overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
+      <section id="top" className="relative min-h-[max(100svh,36rem)] overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
         <BackgroundVideo src={heroVideoUrl} />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-still-ink/35 via-still-ink/15 to-still-ink/50" />
 
