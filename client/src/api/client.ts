@@ -18,7 +18,6 @@ export class ApiError extends Error {
   }
 }
 
-// Turns any thrown value into a message that can be shown to the user.
 export function errorMessage(error: unknown) {
   if (error instanceof ApiError && error.details.length > 0) {
     return error.details.map((detail) => detail.message).join(' ')
@@ -26,8 +25,6 @@ export function errorMessage(error: unknown) {
   if (error instanceof Error) return error.message
   return 'Something went wrong. Please try again.'
 }
-
-// --- token storage ---
 
 export function getToken(): string | null {
   try {
@@ -46,17 +43,14 @@ export function setToken(token: string | null, remember = false) {
       storage.setItem(TOKEN_KEY, token)
     }
   } catch {
-    // Storage can be unavailable (private mode). The session just will not persist.
+    // Storage can be blocked (private mode); the session just won't persist.
   }
 }
 
-// Called when the API says the stored token is no longer valid.
 let onUnauthorized: (() => void) | null = null
 export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler
 }
-
-// --- requests ---
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
@@ -97,6 +91,5 @@ export async function apiRequest<T>(method: Method, path: string, body?: unknown
   return json?.data as T
 }
 
-// Socket.IO runs on the API origin. With the default '/api' that is the app's own
-// origin (the Vite dev server proxies /socket.io to the backend).
+// Socket.IO runs on the API origin (the app's own origin with the default '/api').
 export const socketUrl = API_BASE_URL.startsWith('http') ? new URL(API_BASE_URL).origin : undefined
