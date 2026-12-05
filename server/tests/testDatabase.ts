@@ -2,10 +2,7 @@ import dotenv from "dotenv";
 
 dotenv.config({ quiet: true });
 
-/**
- * Returns the test database URLs and refuses to run against the default
- * schema, because the tests delete all rows before each test.
- */
+// The tests wipe every table, so refuse to run without a separate schema.
 export function getTestDatabaseUrls() {
   const url = process.env.TEST_DATABASE_URL;
   const directUrl = process.env.TEST_DIRECT_URL ?? url;

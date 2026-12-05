@@ -6,7 +6,7 @@ import { config } from "../src/config";
 // default credentials). With SEED_DEMO_DATA=true it also adds demo users, projects
 // and tasks. Demo users all get SEED_DEMO_PASSWORD.
 
-function required(name: string): string {
+function required(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing ${name}. Set it in server/.env before seeding.`);
   return value;

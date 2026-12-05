@@ -200,5 +200,4 @@ notifications. Apply `task:reordered` positions to keep column order in sync.
 
 ## Health
 
-`GET /health` (public) → `{ status, environment, uptime, timestamp }` (not wrapped in `data`,
-kept as before because the frontend already uses this shape).
+`GET /health` (public) → `{ status, environment, uptime, timestamp }` (not wrapped in `data`).
