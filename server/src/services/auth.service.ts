@@ -7,7 +7,7 @@ import { conflict, forbidden, unauthorized } from "../utils/httpError";
 import { signToken, verifyToken } from "../utils/jwt";
 import { toUserDto } from "../utils/serializers";
 
-export function hashPassword(password: string): Promise<string> {
+export function hashPassword(password: string) {
   return bcrypt.hash(password, config.bcryptRounds);
 }
 

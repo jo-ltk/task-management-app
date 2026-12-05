@@ -3,7 +3,7 @@ import type { ProjectMemberDto, TaskDto, TaskPositionDto, TaskStatus } from "../
 import type { AuthUser } from "../types/auth";
 
 // Events the server sends. The client never sends events, the server puts sockets in rooms.
-export interface ServerToClientEvents {
+interface ServerToClientEvents {
   "task:created": (payload: { task: TaskDto }) => void;
   "task:updated": (payload: { task: TaskDto }) => void;
   "task:deleted": (payload: { taskId: string; projectId: string }) => void;
@@ -16,7 +16,6 @@ export interface ServerToClientEvents {
 
 export type IoServer = Server<Record<string, never>, ServerToClientEvents, Record<string, never>, { user: AuthUser }>;
 
-// Room names
 export const ADMINS_ROOM = "admins";
 export const userRoom = (userId: string) => `user:${userId}`;
 export const projectRoom = (projectId: string) => `project:${projectId}`;
@@ -67,8 +66,7 @@ export function emitMemberAdded(projectId: string, member: ProjectMemberDto) {
 
 export function emitMemberRemoved(projectId: string, userId: string) {
   if (!io) return;
-  const payload = { projectId, userId };
-  io.to([projectRoom(projectId), ADMINS_ROOM, userRoom(userId)]).emit("project:member_removed", payload);
+  io.to([projectRoom(projectId), ADMINS_ROOM, userRoom(userId)]).emit("project:member_removed", { projectId, userId });
   io.in(userRoom(userId)).socketsLeave(projectRoom(projectId));
 }
 

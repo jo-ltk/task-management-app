@@ -1,6 +1,5 @@
 import { Prisma, type Task } from "../generated/prisma/client";
 import { dbSchema, type TransactionClient } from "../lib/prisma";
-import type { TaskPositionDto } from "../types/api";
 import { toApiStatus } from "../utils/serializers";
 
 // Each task has a zero-based position inside its (project, status) column.
@@ -62,7 +61,7 @@ async function saveOrder(tx: TransactionClient, wanted: TaskRow[], current: Task
     FROM (VALUES ${Prisma.join(values)}) AS v(id, position, status)
     WHERE t.id = v.id`;
 
-  return changed.map((row): TaskPositionDto => ({
+  return changed.map((row) => ({
     id: row.id,
     status: toApiStatus(row.status),
     position: row.position,

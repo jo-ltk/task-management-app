@@ -6,7 +6,7 @@ import type { TaskPositionDto, TaskPriority, TaskStatus } from "../types/api";
 import type { AuthUser } from "../types/auth";
 import { badRequest, forbidden, notFound } from "../utils/httpError";
 import { toApiStatus, toDbStatus, toTaskDto } from "../utils/serializers";
-import { assertProjectAccess, getAccessibleProjectIds, isAdmin } from "./access.service";
+import { checkProjectAccess, getAccessibleProjectIds, isAdmin } from "./access.service";
 import { compactColumn, lockProject, nextPosition, relocateTask } from "./task-order";
 import type { createTaskSchema, listTasksQuerySchema, updateTaskSchema } from "../validation/task.schema";
 
@@ -24,7 +24,7 @@ async function findTask(user: AuthUser, id: string) {
   if (!task) throw notFound("Task not found");
 
   try {
-    await assertProjectAccess(user, task.projectId);
+    await checkProjectAccess(user, task.projectId);
   } catch {
     throw notFound("Task not found");
   }
@@ -52,7 +52,7 @@ export async function listTasks(user: AuthUser, filters: TaskFilters) {
   const where: Prisma.TaskWhereInput = {};
 
   if (filters.projectId) {
-    await assertProjectAccess(user, filters.projectId);
+    await checkProjectAccess(user, filters.projectId);
     where.projectId = filters.projectId;
   } else {
     const projectIds = await getAccessibleProjectIds(user);
@@ -88,7 +88,7 @@ export async function getTask(user: AuthUser, id: string) {
 }
 
 export async function createTask(user: AuthUser, input: NewTask) {
-  await assertProjectAccess(user, input.projectId);
+  await checkProjectAccess(user, input.projectId);
   const status = toDbStatus(input.status);
 
   const task = await prisma.$transaction(async (tx) => {

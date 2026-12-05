@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { config } from "../config";
 
-const healthRouter = Router();
+const router = Router();
 
-healthRouter.get("/", (_req, res) => {
+router.get("/", (_req, res) => {
   res.json({
     status: "ok",
     environment: config.nodeEnv,
@@ -12,4 +12,4 @@ healthRouter.get("/", (_req, res) => {
   });
 });
 
-export default healthRouter;
+export default router;

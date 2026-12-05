@@ -3,7 +3,7 @@ import { closeProjectRoom, emitMemberAdded, emitMemberRemoved, emitTaskAssigned 
 import type { AuthUser } from "../types/auth";
 import { badRequest, conflict, notFound } from "../utils/httpError";
 import { toProjectDto, toProjectMemberDto, toTaskDto } from "../utils/serializers";
-import { assertProjectAccess, isAdmin } from "./access.service";
+import { checkProjectAccess, isAdmin } from "./access.service";
 
 // Every project response includes the member ids.
 const includeMembers = { members: { select: { userId: true }, orderBy: { joinedAt: "asc" } } } as const;
@@ -20,7 +20,7 @@ export async function listProjects(user: AuthUser) {
 }
 
 export async function getProject(user: AuthUser, id: string) {
-  await assertProjectAccess(user, id);
+  await checkProjectAccess(user, id);
   const project = await prisma.project.findUniqueOrThrow({ where: { id }, include: includeMembers });
   return toProjectDto(project);
 }
@@ -49,7 +49,7 @@ export async function deleteProject(id: string) {
 }
 
 export async function listMembers(user: AuthUser, projectId: string) {
-  await assertProjectAccess(user, projectId);
+  await checkProjectAccess(user, projectId);
   const members = await prisma.projectMember.findMany({
     where: { projectId },
     include: { user: true },

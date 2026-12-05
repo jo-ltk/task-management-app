@@ -9,7 +9,7 @@ export function isAdmin(user: AuthUser) {
 }
 
 // Throws 404 (not 403) so users can't find out which projects exist.
-export async function assertProjectAccess(user: AuthUser, projectId: string) {
+export async function checkProjectAccess(user: AuthUser, projectId: string) {
   if (isAdmin(user)) {
     const project = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true } });
     if (!project) throw notFound("Project not found");
