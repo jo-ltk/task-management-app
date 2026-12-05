@@ -27,10 +27,6 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
     { role: 'Admin', name: 'Mia Torres', email: 'mia@taskflow.dev' },
     { role: 'User', name: 'Ava Chen', email: 'ava@taskflow.dev' },
   ]
-  // Demo accounts are intentionally public, so use a safe local demo credential
-  // unless the workspace has configured the seed password explicitly.
-  const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || 'Demo@1234'
-
   if (isCheckingSession) return null
 
   if (currentUser) {
@@ -132,7 +128,7 @@ export function LoginPanel({ onSuccess, layout = 'desktop' }: { onSuccess?: () =
                 type="button"
                 onClick={() => {
                   setEmail(account.email)
-                  setPassword(demoPassword)
+                  setPassword('')
                   setLoginError('')
                 }}
                 className="rounded-sm border border-border bg-background/50 p-3 text-left transition-colors hover:border-primary/60 hover:bg-secondary/50 focus-visible:outline-2 focus-visible:outline-primary"
