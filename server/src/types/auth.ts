@@ -1,6 +1,6 @@
 import type { Role } from "./api";
 
-/** The authenticated user attached to `req.user` and `socket.data.user`. */
+// The logged in user, set on req.user and socket.data.user.
 export interface AuthUser {
   id: string;
   name: string;

@@ -5,15 +5,14 @@ import type { JwtPayload } from "../types/auth";
 const ALGORITHM = "HS256";
 
 export function signToken(userId: string, tokenVersion: number): string {
-  const payload = { ver: tokenVersion };
-  return jwt.sign(payload, config.jwtSecret, {
+  return jwt.sign({ ver: tokenVersion }, config.jwtSecret, {
     algorithm: ALGORITHM,
     subject: userId,
     expiresIn: config.jwtExpiresIn as SignOptions["expiresIn"],
   });
 }
 
-/** Returns the payload, or null when the token is invalid or expired. */
+// Returns null when the token is invalid or expired.
 export function verifyToken(token: string): JwtPayload | null {
   try {
     const decoded = jwt.verify(token, config.jwtSecret, { algorithms: [ALGORITHM] });
@@ -26,7 +25,7 @@ export function verifyToken(token: string): JwtPayload | null {
   }
 }
 
-/** Reads the token from an `Authorization: Bearer <token>` header. */
+// "Authorization: Bearer <token>" -> "<token>"
 export function readBearerToken(header: string | undefined): string | null {
   if (!header) return null;
   const [scheme, token] = header.split(" ");

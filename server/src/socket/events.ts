@@ -2,7 +2,7 @@ import type { Server } from "socket.io";
 import type { ProjectMemberDto, TaskDto, TaskPositionDto, TaskStatus } from "../types/api";
 import type { AuthUser } from "../types/auth";
 
-// Event names and payloads shared by the server and the frontend.
+// Events the server sends. The client never sends events, the server puts sockets in rooms.
 export interface ServerToClientEvents {
   "task:created": (payload: { task: TaskDto }) => void;
   "task:updated": (payload: { task: TaskDto }) => void;
@@ -14,80 +14,70 @@ export interface ServerToClientEvents {
   "project:member_removed": (payload: { projectId: string; userId: string }) => void;
 }
 
-// The client does not send events; rooms are managed by the server.
-export type ClientToServerEvents = Record<string, never>;
+export type IoServer = Server<Record<string, never>, ServerToClientEvents, Record<string, never>, { user: AuthUser }>;
 
-export interface SocketData {
-  user: AuthUser;
-}
+// Room names
+export const ADMINS_ROOM = "admins";
+export const userRoom = (userId: string) => `user:${userId}`;
+export const projectRoom = (projectId: string) => `project:${projectId}`;
 
-export type IoServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
-
-export const rooms = {
-  admins: "admins",
-  user: (userId: string) => `user:${userId}`,
-  project: (projectId: string) => `project:${projectId}`,
-};
-
+// Set by the socket setup. In tests it can be null, then nothing is sent.
 let io: IoServer | null = null;
 
-/** Called once by the socket setup. Without it (e.g. in tests) emits are no-ops. */
 export function setIo(server: IoServer | null) {
   io = server;
 }
 
-// Admins can see every project, so they get every project event.
-function toProject(projectId: string) {
-  return io?.to([rooms.project(projectId), rooms.admins]);
+// Admins see every project, so they get every project event too.
+function sendToProject(projectId: string) {
+  return io?.to([projectRoom(projectId), ADMINS_ROOM]);
 }
 
 export function emitTaskCreated(task: TaskDto) {
-  toProject(task.projectId)?.emit("task:created", { task });
+  sendToProject(task.projectId)?.emit("task:created", { task });
 }
 
 export function emitTaskUpdated(task: TaskDto) {
-  toProject(task.projectId)?.emit("task:updated", { task });
+  sendToProject(task.projectId)?.emit("task:updated", { task });
 }
 
 export function emitTaskDeleted(taskId: string, projectId: string) {
-  toProject(projectId)?.emit("task:deleted", { taskId, projectId });
+  sendToProject(projectId)?.emit("task:deleted", { taskId, projectId });
 }
 
 export function emitTaskAssigned(task: TaskDto, previousAssigneeId: string | null) {
-  toProject(task.projectId)?.emit("task:assigned", { task, previousAssigneeId });
+  sendToProject(task.projectId)?.emit("task:assigned", { task, previousAssigneeId });
 }
 
 export function emitTaskStatusChanged(task: TaskDto, previousStatus: TaskStatus) {
-  toProject(task.projectId)?.emit("task:status_changed", { task, previousStatus });
+  sendToProject(task.projectId)?.emit("task:status_changed", { task, previousStatus });
 }
 
 export function emitTaskReordered(projectId: string, tasks: TaskPositionDto[]) {
   if (tasks.length === 0) return;
-  toProject(projectId)?.emit("task:reordered", { projectId, tasks });
+  sendToProject(projectId)?.emit("task:reordered", { projectId, tasks });
 }
 
 export function emitMemberAdded(projectId: string, member: ProjectMemberDto) {
   if (!io) return;
-  // Subscribe the new member's open connections before announcing it.
-  io.in(rooms.user(member.id)).socketsJoin(rooms.project(projectId));
-  io.to([rooms.project(projectId), rooms.admins]).emit("project:member_added", { projectId, member });
+  // Add the new member's open sockets to the room first, so they get this event too.
+  io.in(userRoom(member.id)).socketsJoin(projectRoom(projectId));
+  io.to([projectRoom(projectId), ADMINS_ROOM]).emit("project:member_added", { projectId, member });
 }
 
 export function emitMemberRemoved(projectId: string, userId: string) {
   if (!io) return;
-  io.to([rooms.project(projectId), rooms.admins, rooms.user(userId)]).emit("project:member_removed", {
-    projectId,
-    userId,
-  });
-  io.in(rooms.user(userId)).socketsLeave(rooms.project(projectId));
+  const payload = { projectId, userId };
+  io.to([projectRoom(projectId), ADMINS_ROOM, userRoom(userId)]).emit("project:member_removed", payload);
+  io.in(userRoom(userId)).socketsLeave(projectRoom(projectId));
 }
 
-/** Removes every socket from a deleted project's room. */
+// Called after a project is deleted.
 export function closeProjectRoom(projectId: string) {
-  io?.in(rooms.project(projectId)).socketsLeave(rooms.project(projectId));
+  io?.in(projectRoom(projectId)).socketsLeave(projectRoom(projectId));
 }
 
-/** Disconnects all sockets of a user (logout, deactivation, role change, deletion). */
+// Used on logout, deactivation, role change, password change and deletion.
 export function disconnectUser(userId: string) {
-  io?.in(rooms.user(userId)).disconnectSockets(true);
+  io?.in(userRoom(userId)).disconnectSockets(true);
 }

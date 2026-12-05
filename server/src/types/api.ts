@@ -1,5 +1,4 @@
-// Response shapes sent to the client. They match the frontend types in
-// client/src/types so the UI can switch from mock data with few changes.
+// What the API sends back. Kept in sync with the types in client/src/types.
 
 export type Role = "admin" | "user";
 export type TaskStatus = "todo" | "in-progress" | "completed";
@@ -49,7 +48,7 @@ export interface TaskDto {
   updatedAt: string;
 }
 
-/** Position of one task after a reorder, sent in `task:reordered` events. */
+// Sent in task:reordered events.
 export interface TaskPositionDto {
   id: string;
   status: TaskStatus;

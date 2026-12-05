@@ -5,7 +5,7 @@ import type { AuthUser } from "../types/auth";
 import { forbidden, unauthorized } from "../utils/httpError";
 import { readBearerToken } from "../utils/jwt";
 
-/** Requires a valid `Authorization: Bearer <token>` header and sets `req.user`. */
+// Checks the Bearer token and sets req.user.
 export const authenticate: RequestHandler = async (req, _res, next) => {
   const token = readBearerToken(req.headers.authorization);
   if (!token) throw unauthorized();
@@ -17,7 +17,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   next();
 };
 
-/** Must run after `authenticate`. */
+// Use after authenticate.
 export function requireRole(...roles: Role[]): RequestHandler {
   return (req, _res, next) => {
     if (!req.user) throw unauthorized();
@@ -26,7 +26,6 @@ export function requireRole(...roles: Role[]): RequestHandler {
   };
 }
 
-/** Returns the authenticated user inside a protected route handler. */
 export function currentUser(req: { user?: AuthUser }): AuthUser {
   if (!req.user) throw unauthorized();
   return req.user;

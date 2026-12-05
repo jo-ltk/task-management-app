@@ -1,18 +1,18 @@
 import type { Project, ProjectMember, Task, User } from "../generated/prisma/client";
 import type { ProjectDto, ProjectMemberDto, TaskDto, TaskStatus, UserDto } from "../types/api";
 
-// The database enum uses `in_progress` (a valid identifier); the API uses `in-progress`.
-type DbTaskStatus = Task["status"];
-
-export function toApiStatus(status: DbTaskStatus): TaskStatus {
-  return status === "in_progress" ? "in-progress" : status;
+// The database enum is `in_progress`, the API uses `in-progress`.
+export function toApiStatus(status: Task["status"]): TaskStatus {
+  if (status === "in_progress") return "in-progress";
+  return status;
 }
 
-export function toDbStatus(status: TaskStatus): DbTaskStatus {
-  return status === "in-progress" ? "in_progress" : status;
+export function toDbStatus(status: TaskStatus): Task["status"] {
+  if (status === "in-progress") return "in_progress";
+  return status;
 }
 
-/** Never includes passwordHash or tokenVersion. */
+// passwordHash and tokenVersion are never sent to the client.
 export function toUserDto(user: User): UserDto {
   return {
     id: user.id,
@@ -25,7 +25,7 @@ export function toUserDto(user: User): UserDto {
   };
 }
 
-export function toProjectDto(project: Project & { members: Pick<ProjectMember, "userId">[] }): ProjectDto {
+export function toProjectDto(project: Project & { members: { userId: string }[] }): ProjectDto {
   return {
     id: project.id,
     name: project.name,
@@ -55,7 +55,8 @@ export function toTaskDto(task: Task): TaskDto {
     description: task.description,
     status: toApiStatus(task.status),
     priority: task.priority,
-    dueDate: task.dueDate?.toISOString().slice(0, 10) ?? null,
+    // "YYYY-MM-DD"
+    dueDate: task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null,
     assigneeId: task.assignedToId,
     projectId: task.projectId,
     createdById: task.createdById,
