@@ -1,11 +1,10 @@
 import { CalendarDays } from 'lucide-react'
 import TaskActionsMenu from '@/components/tasks/TaskActionsMenu'
 import UserAvatar from '@/components/shared/UserAvatar'
-import { Badge } from '@/components/ui/badge'
+import { PriorityBadge } from '@/components/shared/badges'
 import { Card, CardContent } from '@/components/ui/card'
 import { useApp } from '@/context/app-context'
 import { formatDate } from '@/lib/format'
-import { priorityBadgeVariant, priorityLabels } from '@/lib/task-options'
 import type { Task } from '@/types/task'
 
 export interface TaskHandlers {
@@ -33,7 +32,7 @@ function TaskCard({ task, onOpen, onEdit, onDelete }: TaskCardProps) {
         {task.description && <p className="line-clamp-2 text-sm text-muted-foreground">{task.description}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant={priorityBadgeVariant[task.priority]}>{priorityLabels[task.priority]}</Badge>
+          <PriorityBadge priority={task.priority} />
           {assignee ? (
             <UserAvatar user={assignee} showName />
           ) : (

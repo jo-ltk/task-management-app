@@ -2,28 +2,21 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import { config } from "../config";
 
-/**
- * Reads the optional `schema` query parameter (used by tests to run in an
- * isolated schema) and strips Prisma-only parameters that `pg` does not know.
- */
-function parseDatabaseUrl(rawUrl: string) {
-  const url = new URL(rawUrl);
-  const schema = url.searchParams.get("schema") ?? "public";
-  // The schema name is used as an SQL identifier in raw queries.
-  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(schema)) {
-    throw new Error(`Invalid database schema name: "${schema}"`);
-  }
-  url.searchParams.delete("schema");
-  url.searchParams.delete("pgbouncer");
-  return { connectionString: url.toString(), schema };
+// Tests use a separate schema through "?schema=test". pg doesn't understand the
+// schema and pgbouncer params, so they are removed from the connection string.
+const url = new URL(config.databaseUrl);
+const schema = url.searchParams.get("schema") ?? "public";
+url.searchParams.delete("schema");
+url.searchParams.delete("pgbouncer");
+
+// The schema name goes straight into raw SQL (see task-order.ts), so only allow a plain name.
+if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(schema)) {
+  throw new Error(`Invalid database schema name: "${schema}"`);
 }
 
-const { connectionString, schema } = parseDatabaseUrl(config.databaseUrl);
-
-/** Database schema name, needed to qualify table names in raw SQL. */
 export const dbSchema = schema;
 
-const adapter = new PrismaPg({ connectionString }, { schema });
+const adapter = new PrismaPg({ connectionString: url.toString() }, { schema });
 
 export const prisma = new PrismaClient({ adapter });
 

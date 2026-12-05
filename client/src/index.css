@@ -19,9 +19,7 @@
   --color-still-moss: var(--still-moss);
   --color-studio-stone: #CDBB98;
   --color-studio-clay: #A8957A;
-  --color-studio-earth: #6F5E4A;
   --color-studio-bark: #4D4033;
-  --color-studio-rust: #B9583C;
   --color-studio-blue: #3A617C;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -31,11 +29,6 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -92,11 +85,6 @@
   --border: rgb(16 20 10 / 14%);
   --input: rgb(16 20 10 / 20%);
   --ring: var(--still-terracotta);
-  --chart-1: var(--still-terracotta);
-  --chart-2: var(--still-moss);
-  --chart-3: #A8957A;
-  --chart-4: #6F7351;
-  --chart-5: #8A4F2C;
   --radius: 0.4rem;
   --sidebar: var(--still-ink);
   --sidebar-foreground: var(--still-cream);
@@ -106,33 +94,6 @@
   --sidebar-accent-foreground: var(--still-cream);
   --sidebar-border: rgb(251 239 205 / 14%);
   --sidebar-ring: var(--still-terracotta);
-}
-
-.dark {
-  --background: #171910;
-  --foreground: #FBEFCD;
-  --card: #22251B;
-  --card-foreground: #FBEFCD;
-  --popover: #22251B;
-  --popover-foreground: #FBEFCD;
-  --primary: #B4734A;
-  --primary-foreground: #FFF9EA;
-  --secondary: #303326;
-  --secondary-foreground: #FBEFCD;
-  --muted: #303326;
-  --muted-foreground: #C0B99E;
-  --accent: #393B2D;
-  --accent-foreground: #FBEFCD;
-  --border: rgb(251 239 205 / 14%);
-  --input: rgb(251 239 205 / 20%);
-  --ring: #B4734A;
-  --sidebar: #10140A;
-  --sidebar-foreground: #FBEFCD;
-  --sidebar-primary: #B4734A;
-  --sidebar-primary-foreground: #FFF9EA;
-  --sidebar-accent: #262A1C;
-  --sidebar-accent-foreground: #FBEFCD;
-  --sidebar-border: rgb(251 239 205 / 14%);
 }
 
 @layer base {
@@ -154,47 +115,18 @@
     padding-block: clamp(4.5rem, 10vw, 9rem);
   }
 
-  .landing-heading {
-    max-width: 64rem;
-    margin-top: 0;
-    font-family: var(--font-heading);
-    font-size: clamp(3rem, 7vw, 7.5rem);
-    font-weight: 400;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-  }
-
   .landing-flow-content {
     padding-block: clamp(5rem, 12vw, 11rem);
-  }
-
-  .landing-hero {
-    font-family: var(--font-sans);
-  }
-
-  .landing-team {
-    row-gap: clamp(1.5rem, 4vw, 3rem);
-  }
-
-  .landing-team-copy {
-    width: min(100% - 2.5rem, 88rem);
-    margin-inline: auto;
-    padding-bottom: 0;
-  }
-
-  .landing-team-image {
-    width: 100%;
-    height: 46svh;
-    min-height: 16rem;
-    margin: 0;
   }
 
   .landing-footer {
     padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 1.5vw, 2rem);
   }
 
-  .landing-footer > .grid {
-    width: 100%;
+  @media (max-width: 639px) {
+    .landing-container {
+      width: calc(100% - 2rem);
+    }
   }
 
   .login-card {
@@ -202,13 +134,9 @@
   }
 
   .login-dialog {
-    display: block;
     width: min(96vw, 84rem) !important;
     max-width: 84rem !important;
     height: min(90dvh, 56rem) !important;
-    overflow: hidden;
-    padding: 0;
-    background: var(--still-cream);
   }
 
   .login-screen {
@@ -266,30 +194,21 @@
   }
 
   .login-card [data-slot="card-header"] {
-    padding-block: 0.5rem 0.75rem;
-  }
-
-  .login-card [data-slot="card-content"] {
-    gap: 0.75rem;
     padding-bottom: 0.75rem;
   }
 
   .login-card [data-slot="card-footer"] {
     padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
   }
 
   .login-card input {
     min-height: 2.9rem;
-    border-radius: 0.2rem;
-    border-color: rgb(16 20 10 / 20%);
-    background: #fffdf6;
   }
 
-  .login-card [data-slot="button"]:not([data-variant="ghost"]) {
-    border-radius: 0.2rem;
-    background: var(--still-terracotta-dark);
-    color: var(--still-paper);
+  @media (max-height: 720px) {
+    .login-card input {
+      min-height: 2.4rem;
+    }
   }
 
   .login-mobile-dialog {
@@ -303,15 +222,10 @@
     translate: none !important;
     animation: none !important;
     display: block !important;
-    overflow-x: hidden;
-    overflow-y: hidden;
     padding: 0 !important;
-    box-sizing: border-box;
     border-radius: 0 !important;
-    background: var(--still-cream);
-    /* Neutralise the dialog's Tailwind centering translate. Kept as variables
-       too, because the production CSS minifier folds `transform: none;
-       translate: none` into a single transform and drops `translate`. */
+    /* Also reset as variables: the production CSS minifier folds
+       `transform: none; translate: none` into one transform and drops `translate`. */
     --tw-translate-x: 0 !important;
     --tw-translate-y: 0 !important;
   }
@@ -320,223 +234,53 @@
     translate: none !important;
   }
 
-  .login-screen-mobile {
-    display: grid;
-    width: 100%;
-    min-height: 100%;
-    height: 100%;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: min(100vw, 46dvh) minmax(0, 1fr);
-    overflow: hidden;
-    background: var(--still-cream);
-  }
-
-  .login-screen-mobile .login-photo-wrap {
-    display: flex;
-    grid-column: 1;
-    grid-row: 1;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    background: var(--still-ink);
-  }
-
-  .login-screen-mobile .login-photo {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    background: transparent;
-  }
-
-  .login-screen-mobile .login-photo-caption {
-    display: none;
-  }
-
-  .login-screen-mobile .login-form-panel {
-    grid-column: 1;
-    grid-row: 2;
-    min-height: 0;
-    overflow: hidden;
-    padding: 0.2rem 0 max(0.2rem, env(safe-area-inset-bottom));
-  }
-
-  .login-screen-mobile .login-form-panel > .login-card {
-    align-self: flex-start;
-    width: 100%;
-    max-width: 32rem;
-    margin-inline: auto;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    --tw-ring-shadow: 0 0 #0000;
-  }
-
-  .login-screen-mobile .login-workspace-label {
-    display: none;
-  }
-
-  .login-screen-mobile .login-card [data-slot="card-header"] {
-    padding: 0.1rem 1rem 0.35rem;
-  }
-
-  .login-screen-mobile .login-card [data-slot="card-content"] {
-    gap: 0.4rem;
-    padding: 0 1rem;
-  }
-
-  .login-screen-mobile .login-card [data-slot="card-footer"] {
-    padding: 0 1rem;
-    margin-top: -0.25rem;
-  }
-
-  .login-screen-mobile .login-card [data-slot="card-footer"] > div {
-    gap: 0.4rem;
-  }
-
-  .login-screen-mobile .login-card input {
-    min-height: 2.4rem;
-  }
-
-  .login-screen-mobile .login-card [data-slot="card-footer"] button {
-    min-width: 0;
-    padding: 0.35rem 0.5rem;
-    overflow-wrap: anywhere;
-  }
-
-  .login-screen-mobile .login-card [data-slot="card-footer"] button > span:last-child {
-    white-space: nowrap;
-    font-size: 0.65rem;
-  }
-
-  @media (max-height: 740px) {
-    .login-screen-mobile {
-      grid-template-rows: clamp(8rem, 30dvh, 14rem) minmax(0, 1fr);
-    }
-
-    .login-screen-mobile .login-card [data-slot="card-title"] {
-      font-size: 2rem;
-    }
-
-    .login-screen-mobile .login-card [data-slot="card-description"] {
-      font-size: 0.8rem;
-    }
-  }
-
-  @media (max-width: 900px) {
-    .login-mobile-dialog [data-slot="dialog-close"] {
-      top: max(0.5rem, env(safe-area-inset-top));
-      right: 0.5rem;
-      z-index: 5;
-      background: rgb(251 239 205 / 88%);
-      backdrop-filter: blur(8px);
-    }
-  }
-
-  @media (max-height: 720px) {
-    .login-photo-wrap {
-      height: auto;
-      flex-basis: auto;
-    }
-
-    .login-card [data-slot="card-title"] {
-      font-size: 1.5rem;
-    }
-
-    .login-card [data-slot="card-description"] {
-      font-size: 0.75rem;
-    }
-
-    .login-card [data-slot="card-content"] {
-      gap: 0.5rem;
-    }
-
-    .login-card input {
-      min-height: 2.4rem;
-    }
-  }
-
-  .scroll-reveal {
-    opacity: 0;
-    transform: translate3d(0, var(--reveal-distance, 28px), 0);
-    transition: opacity 760ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: var(--reveal-delay, 0ms);
-    will-change: opacity, transform;
-  }
-
-  @media (min-width: 1024px) {
-    .landing-team-copy {
-      width: calc(100% - max(1.25rem, (100vw - 88rem) / 2));
-      margin: 0 0 0 max(1.25rem, calc((100vw - 88rem) / 2));
-      padding: 0 2.5rem clamp(1.5rem, 4vw, 3rem) 0;
-    }
-
-    .landing-team-image {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-    }
-  }
-
-  @media (max-width: 639px) {
-    .landing-container,
-    .landing-team-copy {
-      width: calc(100% - 2rem);
-    }
-  }
-
-  .scroll-reveal.is-visible {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    will-change: auto;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .scroll-reveal,
-    .scroll-reveal.is-visible {
-      opacity: 1;
-      transform: none;
-      transition: none;
-      will-change: auto;
-    }
+  .login-mobile-dialog [data-slot="dialog-close"] {
+    z-index: 5;
+    background: rgb(251 239 205 / 88%);
+    backdrop-filter: blur(8px);
   }
 }
 
 /*
- * Mobile sign-in sheet. Unlayered on purpose: rules inside @layer components
- * lose to Tailwind utilities on the Card (py-6, ring-1, rounded-xl, pt-7),
- * which is what left a gap and a rounded outline above the form on phones.
+ * Mobile sign-in sheet. Unlayered on purpose so it wins over the Tailwind
+ * utilities on the Card (py-6, ring-1, rounded-xl, pt-7).
  */
 .login-screen-mobile {
-  /* The photo takes whatever height the form leaves, so there is no dead space at the bottom. */
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  /* The photo takes whatever height the form leaves. */
   grid-template-rows: minmax(min(57vw, 32dvh), 1fr) auto;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
 .login-screen-mobile .login-photo-wrap {
-  position: relative;
-  height: auto;
-  min-height: 0;
-  overflow: hidden;
+  grid-column: 1;
+  grid-row: 1;
 }
 
 .login-screen-mobile .login-photo {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   object-position: center top;
 }
 
+.login-screen-mobile .login-photo-caption,
+.login-screen-mobile .login-workspace-label {
+  display: none;
+}
+
 .login-screen-mobile .login-form-panel {
+  grid-column: 1;
+  grid-row: 2;
   overflow: visible;
   padding: 0 0 max(1.5rem, env(safe-area-inset-bottom));
 }
 
 .login-screen-mobile .login-form-panel > .login-card {
+  align-self: flex-start;
   padding: 0;
   gap: 0;
   border: 0;
@@ -580,11 +324,14 @@
 }
 
 .login-screen-mobile .login-card [data-slot="card-footer"] button {
+  min-width: 0;
   padding: 0.75rem 0.85rem;
+  overflow-wrap: anywhere;
 }
 
 .login-screen-mobile .login-card [data-slot="card-footer"] button > span:last-child {
   font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 @media (max-height: 640px) {

@@ -10,6 +10,7 @@ A project and task management app for teams. Administrators manage users, projec
 - Admin and User roles with server-side role and project permission checks
 - Project creation and management, including member management (Admin)
 - Task creation, editing, assignment, status and priority changes, and deletion
+- Task statuses: Pending, In Progress and Completed (the API stores them as `todo`, `in-progress` and `completed`)
 - Task search, filtering, and sorting
 - Drag-and-drop task movement and ordering, saved to PostgreSQL
 - Real-time task and project membership events with Socket.IO
@@ -31,15 +32,14 @@ server/          Express API, Prisma schema/migrations/seed, and backend tests
 postman/         Postman API collection
 design-reference/Static design reference
 README.md        Setup and project documentation
-AI_PROMPTS.md    AI-assisted assignment prompt history status
-ASSIGNMENT_COMPLIANCE.md Evidence, authorship limits, and verification results
+AI_PROMPTS.md    Record of the AI prompts used and where AI was used
 ```
 
-Backend routes call controllers for HTTP input/output and services for business logic and permissions. The frontend keeps shared session and app state in `client/src/context/AppProvider.tsx`.
+Backend routes call controllers for HTTP input/output and services for business logic and permissions. The frontend keeps shared session and app state in `client/src/context/AppProvider.tsx`. Pages live in `client/src/pages`, and the sign-in form is `client/src/components/landing/LoginPanel.tsx`, opened from the landing page.
 
 ## Prerequisites
 
-- Node.js 20 or newer and npm
+- Node.js 22 or newer and npm
 - PostgreSQL database
 - Git
 
@@ -104,6 +104,7 @@ For a Supabase PostgreSQL database, the example file describes the pooler connec
 | --- | --- |
 | `API_PROXY_TARGET` | Backend origin for the Vite development proxy; defaults to `http://localhost:5000` |
 | `VITE_API_URL` | Optional API base URL for a separately served frontend; defaults to `/api` |
+| `VITE_DEMO_PASSWORD` | Optional build-time password filled in when a demo account is picked on the sign-in screen. It is bundled into the public client, so use only a throwaway demo password |
 
 ## Database setup
 
@@ -119,7 +120,7 @@ npm run db:seed
 
 ## Demo login
 
-No live demo account or credentials are documented or verified. The first admin is created from the values you configure in `server/.env`. Optional demo accounts are created only when demo seeding is explicitly enabled. The login screen can fill a demo email, but the user must enter the configured password.
+No credentials are written in this repository. The first admin is created from the values you configure in `server/.env`. Optional demo accounts are created only when demo seeding is enabled. The sign-in screen has Admin and User demo buttons that fill the demo email, and also the password when `VITE_DEMO_PASSWORD` was set at build time.
 
 ## API documentation
 
@@ -152,22 +153,22 @@ Run these commands from the relevant directory:
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Frontend TypeScript and production build | `cd client && npm run build` | Passed; Vite reported a large-chunk warning |
-| Frontend lint | `cd client && npm run lint` | Completed with React lint warnings |
+| Frontend TypeScript and production build | `cd client && npm run build` | Passed; Vite reports a large-chunk warning |
+| Frontend lint | `cd client && npm run lint` | Passed with 5 React warnings, no errors |
 | Backend TypeScript | `cd server && npm run typecheck` | Passed |
 | Backend lint | `cd server && npm run lint` | Passed |
 | Backend production build | `cd server && npm run build` | Passed |
-| Backend tests | `cd server && npm test` | Could not start tests: Prisma migration setup failed against the configured isolated test schema; no tests ran |
-| Migration status | `cd server && npm run db:status` | Passed; database reported up to date |
+| Backend tests | `cd server && npm test` | Passed, 77/77, on a fresh local PostgreSQL database |
+| Migrations on a fresh database | `cd server && npm run db:migrate` | Passed |
 | Schema validation | `cd server && npm run db:check` | Passed; no schema difference detected |
 
 The frontend has no test script in its package manifest. Backend tests use Vitest, Supertest, and Socket.IO tests. Configure `TEST_DATABASE_URL` and `TEST_DIRECT_URL` to an isolated test schema before running them; the setup clears that schema.
 
-See [ASSIGNMENT_COMPLIANCE.md](ASSIGNMENT_COMPLIANCE.md) for the requirement-by-requirement status and the authorship evidence limits.
-
 ## Deployment
 
-No hosted frontend or backend URL or deployment configuration is recorded in this repository. The local development URLs and production API configuration are described above.
+The app runs as one Railway service: Express serves the API, Socket.IO and the built React app. Live URL: https://task-management-app-production-9d4be756.up.railway.app
+
+`railway.json` sets the build (`npm run build` at the repo root), runs `npm run db:migrate` before each deploy, starts the server with `npm start` and health-checks `/api/health`. Railway deploys every push to `main`. Database and secret values are set as Railway variables, never in the repo.
 
 ## Author
 

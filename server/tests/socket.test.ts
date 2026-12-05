@@ -1,13 +1,13 @@
 import { createServer, type Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { io as connect, type Socket } from "socket.io-client";
+import request from "supertest";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import app from "../src/app";
 import { prisma } from "../src/lib/prisma";
 import { createSocketServer } from "../src/socket";
 import { setIo, type IoServer } from "../src/socket/events";
 import { auth, createProject, createTask, createUser, resetDatabase } from "./helpers";
-import request from "supertest";
 
 let httpServer: HttpServer;
 let io: IoServer;
@@ -59,7 +59,7 @@ function nextEvent<T = unknown>(socket: Socket, event: string, timeout = 5000): 
   });
 }
 
-/** Resolves true if the event arrives within the window, false otherwise. */
+// true if the event arrives within the window.
 function receives(socket: Socket, event: string, windowMs = 1500): Promise<boolean> {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(false), windowMs);

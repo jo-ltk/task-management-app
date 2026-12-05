@@ -1,18 +1,26 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, CalendarDays, Check, CircleDashed, Clock3, FolderKanban, ListTodo, UsersRound } from 'lucide-react'
+import { PriorityBadge } from '@/components/shared/badges'
 import EmptyState from '@/components/shared/EmptyState'
 import UserAvatar from '@/components/shared/UserAvatar'
 import ProjectOverview from '@/components/task-board/ProjectOverview'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/app-context'
 import { formatDate } from '@/lib/format'
-import { priorityLabels, statusLabels } from '@/lib/task-options'
+import { statusLabels } from '@/lib/task-options'
+import type { TaskStatus } from '@/types/task'
+
+const statusIcons: Record<TaskStatus, { icon: typeof Check; className: string }> = {
+  todo: { icon: Clock3, className: 'bg-still-sand text-still-muted' },
+  'in-progress': { icon: CircleDashed, className: 'bg-still-terracotta/15 text-still-terracotta-dark' },
+  completed: { icon: Check, className: 'bg-still-moss/10 text-still-moss' },
+}
+
+const eyebrow = 'text-[10px] font-semibold uppercase tracking-[0.18em]'
 
 function DashboardPage() {
-  const { isAdmin, projects, users, tasks, selectedProjectId, isLoading } = useApp()
+  const { isAdmin, projects, users, tasks, selectedProjectId } = useApp()
 
   const project = projects.find((item) => item.id === selectedProjectId)
 
@@ -60,21 +68,13 @@ function DashboardPage() {
         </div>
       </section>
 
-      {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => (
-            <Skeleton key={item} className="h-28 w-full" />
-          ))}
-        </div>
-      ) : (
-        <ProjectOverview tasks={projectTasks} />
-      )}
+      <ProjectOverview tasks={projectTasks} />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
         <Card className="overflow-hidden border-still-ink/10 bg-still-paper shadow-[0_8px_24px_rgb(16_20_10/4%)]">
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 border-b border-still-ink/10 px-5 py-5 sm:px-6">
             <div>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-still-terracotta-dark">Keep the momentum</p>
+              <p className={`mb-1 ${eyebrow} text-still-terracotta-dark`}>Keep the momentum</p>
               <CardTitle className="font-heading text-2xl sm:text-3xl">Recent tasks</CardTitle>
               <CardDescription className="mt-1">A quick look at what the team is working on.</CardDescription>
             </div>
@@ -94,10 +94,10 @@ function DashboardPage() {
               <ul className="divide-y divide-still-ink/10">
                 {recentTasks.map((task) => {
                   const assignee = users.find((user) => user.id === task.assigneeId)
-                  const StatusIcon = task.status === 'completed' ? Check : task.status === 'in-progress' ? CircleDashed : Clock3
+                  const { icon: StatusIcon, className } = statusIcons[task.status]
                   return (
                     <li key={task.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 sm:flex-nowrap">
-                      <span className={`grid size-9 shrink-0 place-items-center ${task.status === 'completed' ? 'bg-still-moss/10 text-still-moss' : task.status === 'in-progress' ? 'bg-still-terracotta/15 text-still-terracotta-dark' : 'bg-still-sand text-still-muted'}`}>
+                      <span className={`grid size-9 shrink-0 place-items-center ${className}`}>
                         <StatusIcon className="size-4" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -107,7 +107,7 @@ function DashboardPage() {
                           <span className="inline-flex items-center gap-1"><CalendarDays className="size-3" />{task.dueDate ? formatDate(task.dueDate) : `Added ${formatDate(task.createdAt)}`}</span>
                         </div>
                       </div>
-                      <Badge variant={task.priority === 'high' ? 'destructive' : task.priority === 'medium' ? 'outline' : 'secondary'} className="order-2 sm:order-none">{priorityLabels[task.priority]}</Badge>
+                      <PriorityBadge priority={task.priority} className="order-2 sm:order-none" />
                       {assignee ? <div className="order-1 sm:order-none"><UserAvatar user={assignee} /></div> : <span className="order-1 text-xs text-muted-foreground sm:order-none">Unassigned</span>}
                     </li>
                   )
@@ -122,7 +122,7 @@ function DashboardPage() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-still-terracotta">Project pulse</p>
+                  <p className={`mb-1 ${eyebrow} text-still-terracotta`}>Project pulse</p>
                   <CardTitle className="font-heading text-2xl text-still-cream">Progress</CardTitle>
                 </div>
                 <span className="font-heading text-4xl text-still-cream">{completion}<span className="text-xl">%</span></span>
@@ -140,7 +140,7 @@ function DashboardPage() {
 
           <Card className="border-still-ink/10 bg-still-sand/55 shadow-[0_8px_24px_rgb(16_20_10/4%)]">
             <CardHeader className="pb-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-still-terracotta-dark">People behind the progress</p>
+              <p className={`${eyebrow} text-still-terracotta-dark`}>People behind the progress</p>
               <CardTitle className="font-heading text-2xl">Your team</CardTitle>
               <CardDescription>{members.length} {members.length === 1 ? 'person is' : 'people are'} on this project.</CardDescription>
             </CardHeader>

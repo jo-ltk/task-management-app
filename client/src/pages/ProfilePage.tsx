@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react'
+import { errorMessage } from '@/api/client'
+import { RoleBadge } from '@/components/shared/badges'
+import FormField from '@/components/shared/FormField'
+import PageHeader from '@/components/shared/PageHeader'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { errorMessage } from '@/api/client'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useApp } from '@/context/app-context'
 import { formatDate, getInitials } from '@/lib/format'
-import { roleLabels } from '@/lib/task-options'
 import { isValidEmail } from '@/lib/validation'
 import type { User } from '@/types/user'
 
@@ -58,10 +58,7 @@ function ProfileContent({ user }: { user: User }) {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div>
-        <h2 className="font-heading text-3xl tracking-tight md:text-4xl">Profile</h2>
-        <p className="text-sm text-muted-foreground">Your account details.</p>
-      </div>
+      <PageHeader title="Profile" description="Your account details." />
 
       <Card className="border-border/70 shadow-[0_2px_8px_rgb(16_20_10/4%)]">
         <CardHeader>
@@ -72,8 +69,7 @@ function ProfileContent({ user }: { user: User }) {
             <div>
               <CardTitle>{user.name}</CardTitle>
               <CardDescription>
-                <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>{roleLabels[user.role]}</Badge>{' '}
-                Member since {formatDate(user.createdAt)}
+                <RoleBadge role={user.role} /> Member since {formatDate(user.createdAt)}
               </CardDescription>
             </div>
           </div>
@@ -85,16 +81,12 @@ function ProfileContent({ user }: { user: User }) {
                 <AlertDescription>{saveError}</AlertDescription>
               </Alert>
             )}
-            <div className="grid gap-2">
-              <Label htmlFor="profile-name">Full name</Label>
+            <FormField id="profile-name" label="Full name" error={errors.name}>
               <Input id="profile-name" value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(errors.name)} />
-              {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="profile-email">Email</Label>
+            </FormField>
+            <FormField id="profile-email" label="Email" error={errors.email}>
               <Input id="profile-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(errors.email)} />
-              {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
-            </div>
+            </FormField>
             <div className="flex items-center gap-3">
               <Button type="submit" disabled={saving}>
                 {saving ? 'Saving...' : 'Save changes'}
@@ -105,9 +97,7 @@ function ProfileContent({ user }: { user: User }) {
         </CardContent>
       </Card>
 
-      <p className="text-sm text-muted-foreground">
-        Your role and password are managed by an admin.
-      </p>
+      <p className="text-sm text-muted-foreground">Your role and password are managed by an admin.</p>
     </div>
   )
 }

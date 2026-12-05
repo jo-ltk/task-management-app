@@ -8,7 +8,6 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useApp } from '@/context/app-context'
 
-// Shell for every signed-in page. Redirects to /login when there is no session.
 function AppLayout() {
   const { currentUser, isCheckingSession, isLoading, actionError, clearActionError } = useApp()
   const location = useLocation()
@@ -21,7 +20,7 @@ function AppLayout() {
 
   if (!currentUser) {
     if (location.pathname === '/') return <Outlet />
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />
+    return <Navigate to="/?signin=1" state={{ from: location.pathname }} replace />
   }
 
   return (

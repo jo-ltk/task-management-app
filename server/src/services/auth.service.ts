@@ -2,30 +2,30 @@ import bcrypt from "bcryptjs";
 import { config } from "../config";
 import { prisma } from "../lib/prisma";
 import { disconnectUser } from "../socket/events";
-import type { UserDto } from "../types/api";
 import type { AuthUser } from "../types/auth";
 import { conflict, forbidden, unauthorized } from "../utils/httpError";
 import { signToken, verifyToken } from "../utils/jwt";
 import { toUserDto } from "../utils/serializers";
 
-export function hashPassword(password: string): Promise<string> {
+export function hashPassword(password: string) {
   return bcrypt.hash(password, config.bcryptRounds);
 }
 
-// Compared against when the email is unknown, so a failed login takes the
-// same time whether or not the account exists.
+// When the email doesn't exist we still compare against this hash, so a failed
+// login takes the same time whether or not the account exists.
 let dummyHash: string | null = null;
+
 async function getDummyHash() {
-  if (dummyHash === null) {
+  if (!dummyHash) {
     dummyHash = await bcrypt.hash("dummy-password-for-timing", config.bcryptRounds);
   }
-
   return dummyHash;
 }
 
-export async function login(email: string, password: string): Promise<{ token: string; user: UserDto }> {
+export async function login(email: string, password: string) {
   const user = await prisma.user.findUnique({ where: { email } });
-  const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? (await getDummyHash()));
+  const hash = user ? user.passwordHash : await getDummyHash();
+  const passwordMatches = await bcrypt.compare(password, hash);
 
   if (!user || !passwordMatches) {
     throw unauthorized("Invalid email or password");
@@ -37,10 +37,8 @@ export async function login(email: string, password: string): Promise<{ token: s
   return { token: signToken(user.id, user.tokenVersion), user: toUserDto(user) };
 }
 
-/**
- * Checks a JWT and loads the current user from the database, so role changes,
- * deactivation and logout take effect immediately.
- */
+// Loads the user from the database on every request, so logout, role changes and
+// deactivation work right away (tokenVersion must match the one in the token).
 export async function authenticateToken(token: string): Promise<AuthUser | null> {
   const payload = verifyToken(token);
   if (!payload) return null;
@@ -51,19 +49,19 @@ export async function authenticateToken(token: string): Promise<AuthUser | null>
   return { id: user.id, name: user.name, email: user.email, role: user.role, isActive: user.isActive };
 }
 
-/** Invalidates every token issued to the user and closes their sockets. */
-export async function logout(userId: string): Promise<void> {
+// Bumping tokenVersion makes every token the user has invalid.
+export async function logout(userId: string) {
   await prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
   disconnectUser(userId);
 }
 
-export async function getCurrentUser(userId: string): Promise<UserDto> {
+export async function getCurrentUser(userId: string) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw unauthorized();
   return toUserDto(user);
 }
 
-export async function updateProfile(userId: string, changes: { name?: string; email?: string }): Promise<UserDto> {
+export async function updateProfile(userId: string, changes: { name?: string; email?: string }) {
   if (changes.email) {
     const existing = await prisma.user.findUnique({ where: { email: changes.email }, select: { id: true } });
     if (existing && existing.id !== userId) throw conflict("A user with this email already exists");

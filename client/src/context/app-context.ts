@@ -4,11 +4,8 @@ import type { Project, ProjectFormValues } from '@/types/project'
 import type { Task, TaskFormValues, TaskStatus } from '@/types/task'
 import type { Role, User, UserFormValues } from '@/types/user'
 
-// Everything the UI reads or changes. AppProvider loads it from the API and
-// keeps it in sync with Socket.IO events.
-//
-// Functions used by forms throw on failure so the form can show the error.
-// The other actions show their errors in the banner (`actionError`).
+// Form actions throw so the form can show the error. The other actions show
+// their errors in the page banner (actionError).
 export interface AppContextValue {
   // session
   currentUser: User | null
@@ -42,8 +39,7 @@ export interface AppContextValue {
   updateTask: (taskId: string, values: TaskFormValues) => Promise<void>
   changeTaskStatus: (taskId: string, status: TaskStatus) => Promise<void>
   deleteTask: (taskId: string) => Promise<void>
-  // drag and drop: startMove when the drag begins, moveTask while dragging,
-  // finishMove on drop (saves the new position), cancelMove to undo.
+  // drag and drop
   startMove: (taskId: string) => void
   moveTask: (activeId: string, overId: string) => void
   finishMove: (activeId: string, overId: string | null) => void

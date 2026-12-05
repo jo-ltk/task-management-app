@@ -2,8 +2,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import NotificationsMenu from '@/components/task-board/NotificationsMenu'
 import UserMenu from '@/components/task-board/UserMenu'
+import OptionSelect from '@/components/shared/OptionSelect'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useApp } from '@/context/app-context'
@@ -15,7 +15,6 @@ function DashboardHeader() {
 
   const handleSearch = (value: string) => {
     setSearch(value)
-    // Search results are shown on the Tasks page.
     if (pathname !== '/tasks') navigate('/tasks')
   }
 
@@ -29,18 +28,15 @@ function DashboardHeader() {
         <p className="hidden text-xs text-muted-foreground sm:block md:text-sm">A little progress goes a long way.</p>
       </div>
 
-      <Select value={selectedProjectId} onValueChange={selectProject} disabled={projects.length === 0}>
-        <SelectTrigger className="order-3 w-full bg-still-cream/45 sm:order-none sm:w-40 lg:w-48" aria-label="Select project">
-          <SelectValue placeholder="No projects" />
-        </SelectTrigger>
-        <SelectContent>
-          {projects.map((project) => (
-            <SelectItem key={project.id} value={project.id}>
-              {project.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <OptionSelect
+        value={selectedProjectId}
+        onChange={selectProject}
+        options={projects.map((project) => ({ value: project.id, label: project.name }))}
+        className="order-3 w-full bg-still-cream/45 sm:order-none sm:w-40 lg:w-48"
+        label="Select project"
+        placeholder="No projects"
+        disabled={projects.length === 0}
+      />
 
       <div className="relative order-4 w-full sm:order-none sm:w-44 lg:w-56">
         <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />

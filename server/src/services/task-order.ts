@@ -1,27 +1,22 @@
 import { Prisma, type Task } from "../generated/prisma/client";
 import { dbSchema, type TransactionClient } from "../lib/prisma";
-import type { TaskPositionDto } from "../types/api";
 import { toApiStatus } from "../utils/serializers";
 
-// Task ordering.
-//
-// Every task has a zero-based `position` inside its (project, status) column.
-// A unique index on (project_id, status, position) prevents duplicates, and all
-// changes to positions run inside a transaction that first locks the project
-// row, so two requests can never reorder the same project at the same time.
+// Each task has a zero-based position inside its (project, status) column.
+// Callers lock the project row first, so only one request reorders a project at a time.
 
 type DbStatus = Task["status"];
-type TaskRow = Pick<Task, "id" | "status" | "position">;
+type TaskRow = { id: string; status: DbStatus; position: number };
 
-const table = (name: string) => Prisma.raw(`"${dbSchema}"."${name}"`);
+const tasksTable = Prisma.raw(`"${dbSchema}"."tasks"`);
+const projectsTable = Prisma.raw(`"${dbSchema}"."projects"`);
+const statusType = Prisma.raw(`"${dbSchema}"."TaskStatus"`);
 
-/** Serializes ordering changes per project until the transaction ends. */
-export async function lockProject(tx: TransactionClient, projectId: string): Promise<void> {
-  await tx.$queryRaw`SELECT id FROM ${table("projects")} WHERE id = ${projectId}::uuid FOR NO KEY UPDATE`;
+export async function lockProject(tx: TransactionClient, projectId: string) {
+  await tx.$queryRaw`SELECT id FROM ${projectsTable} WHERE id = ${projectId}::uuid FOR NO KEY UPDATE`;
 }
 
-/** Tasks of the given columns, in column order. */
-export function getColumns(tx: TransactionClient, projectId: string, statuses: DbStatus[]): Promise<TaskRow[]> {
+function getColumns(tx: TransactionClient, projectId: string, statuses: DbStatus[]): Promise<TaskRow[]> {
   return tx.task.findMany({
     where: { projectId, status: { in: statuses } },
     select: { id: true, status: true, position: true },
@@ -29,94 +24,81 @@ export function getColumns(tx: TransactionClient, projectId: string, statuses: D
   });
 }
 
-export async function nextPosition(tx: TransactionClient, projectId: string, status: DbStatus): Promise<number> {
+export async function nextPosition(tx: TransactionClient, projectId: string, status: DbStatus) {
   const { _max } = await tx.task.aggregate({ where: { projectId, status }, _max: { position: true } });
   return (_max.position ?? -1) + 1;
 }
 
-/**
- * Saves a new order for one or more columns. `columns` maps a status to the
- * full, ordered list of task ids that should be in that column; `current` holds
- * the tasks of those columns as they are now. Only rows that change are written.
- * Returns the changed positions.
- */
-export async function applyColumnOrder(
-  tx: TransactionClient,
-  columns: Partial<Record<DbStatus, string[]>>,
-  current: TaskRow[],
-): Promise<TaskPositionDto[]> {
-  const before = new Map(current.map((row) => [row.id, row]));
-  const desired = Object.entries(columns).flatMap(([status, ids]) =>
-    (ids ?? []).map((id, position) => ({ id, status: status as DbStatus, position })),
-  );
-  const changed = desired.filter((row) => {
-    const old = before.get(row.id);
+// Saves the new order of one or more columns and returns only the tasks that moved.
+// `wanted` is the final list of rows, `current` is how those columns look right now.
+async function saveOrder(tx: TransactionClient, wanted: TaskRow[], current: TaskRow[]) {
+  const changed = wanted.filter((row) => {
+    const old = current.find((c) => c.id === row.id);
     return !old || old.status !== row.status || old.position !== row.position;
   });
   if (changed.length === 0) return [];
 
-  const ids = changed.map((row) => row.id);
+  const ids = changed.map((row) => Prisma.sql`${row.id}::uuid`);
 
-  // Phase 1: move changed rows to unique negative positions so phase 2 cannot
-  // collide with a value that is about to be replaced.
-  await tx.$executeRaw`
-    UPDATE ${table("tasks")} SET position = -position - 1
-    WHERE id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})`;
+  // Step 1: push the changed rows above every position in use, so step 2
+  // can't hit the unique (project, status, position) index halfway through.
+  let maxPosition = 0;
+  for (const row of current) {
+    if (row.position > maxPosition) maxPosition = row.position;
+  }
+  const offset = maxPosition + current.length + 1;
+  await tx.$executeRaw`UPDATE ${tasksTable} SET position = position + ${offset} WHERE id IN (${Prisma.join(ids)})`;
 
-  // Phase 2: write the final positions (and status, for tasks that changed column).
-  const values = Prisma.join(
-    changed.map(
-      (row) =>
-        Prisma.sql`(${row.id}::uuid, ${row.position}::int, ${toApiStatus(row.status)}::${table("TaskStatus")})`,
-    ),
+  // Step 2: write the final position and status in one statement.
+  const values = changed.map(
+    (row) => Prisma.sql`(${row.id}::uuid, ${row.position}::int, ${toApiStatus(row.status)}::${statusType})`,
   );
   await tx.$executeRaw`
-    UPDATE ${table("tasks")} AS t
+    UPDATE ${tasksTable} AS t
     SET position = v.position,
         status = v.status,
         updated_at = CASE WHEN t.status <> v.status THEN now() AT TIME ZONE 'UTC' ELSE t.updated_at END
-    FROM (VALUES ${values}) AS v(id, position, status)
+    FROM (VALUES ${Prisma.join(values)}) AS v(id, position, status)
     WHERE t.id = v.id`;
 
-  return changed.map((row) => ({ id: row.id, status: toApiStatus(row.status), position: row.position }));
+  return changed.map((row) => ({
+    id: row.id,
+    status: toApiStatus(row.status),
+    position: row.position,
+  }));
 }
 
-/**
- * Moves a task to `targetIndex` in the `targetStatus` column (end of the
- * column when no index is given) and closes the gap in the old column.
- * The project must already be locked.
- */
+// Moves a task to `index` in the `newStatus` column (or to the end when no index
+// is given) and closes the gap it leaves behind. The project must already be locked.
 export async function relocateTask(
   tx: TransactionClient,
-  task: Pick<Task, "id" | "projectId" | "status">,
-  targetStatus: DbStatus,
-  targetIndex?: number,
-): Promise<TaskPositionDto[]> {
-  const statuses = task.status === targetStatus ? [targetStatus] : [task.status, targetStatus];
-  const rows = await getColumns(tx, task.projectId, statuses);
+  task: { id: string; projectId: string; status: DbStatus },
+  newStatus: DbStatus,
+  index?: number,
+) {
+  const statuses = task.status === newStatus ? [newStatus] : [task.status, newStatus];
+  const current = await getColumns(tx, task.projectId, statuses);
+  const others = current.filter((row) => row.id !== task.id);
 
-  const target = rows
-    .filter((row) => row.status === targetStatus && row.id !== task.id)
-    .map((row) => row.id);
-  const index = Math.min(Math.max(targetIndex ?? target.length, 0), target.length);
-  target.splice(index, 0, task.id);
+  const targetIds = others.filter((row) => row.status === newStatus).map((row) => row.id);
+  let insertAt = index ?? targetIds.length;
+  if (insertAt < 0) insertAt = 0;
+  if (insertAt > targetIds.length) insertAt = targetIds.length;
+  targetIds.splice(insertAt, 0, task.id);
 
-  const columns: Partial<Record<DbStatus, string[]>> = { [targetStatus]: target };
-  if (task.status !== targetStatus) {
-    columns[task.status] = rows
-      .filter((row) => row.status === task.status && row.id !== task.id)
-      .map((row) => row.id);
+  const wanted: TaskRow[] = targetIds.map((id, position) => ({ id, status: newStatus, position }));
+
+  if (task.status !== newStatus) {
+    const oldColumn = others.filter((row) => row.status === task.status);
+    oldColumn.forEach((row, position) => wanted.push({ id: row.id, status: task.status, position }));
   }
 
-  return applyColumnOrder(tx, columns, rows);
+  return saveOrder(tx, wanted, current);
 }
 
-/** Closes gaps in a column, e.g. after a task was deleted. */
-export async function compactColumn(
-  tx: TransactionClient,
-  projectId: string,
-  status: DbStatus,
-): Promise<TaskPositionDto[]> {
-  const rows = await getColumns(tx, projectId, [status]);
-  return applyColumnOrder(tx, { [status]: rows.map((row) => row.id) }, rows);
+// Closes gaps in a column, for example after a task was deleted.
+export async function compactColumn(tx: TransactionClient, projectId: string, status: DbStatus) {
+  const current = await getColumns(tx, projectId, [status]);
+  const wanted = current.map((row, position) => ({ id: row.id, status, position }));
+  return saveOrder(tx, wanted, current);
 }

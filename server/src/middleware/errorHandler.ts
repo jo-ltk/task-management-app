@@ -4,12 +4,11 @@ import { Prisma } from "../generated/prisma/client";
 import { config } from "../config";
 import { HttpError } from "../utils/httpError";
 
-export { HttpError };
-
 export const notFound: RequestHandler = (req, _res, next) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 };
 
+// Turns known errors into an HttpError. Returns null for unexpected errors (500).
 function toHttpError(err: unknown): HttpError | null {
   if (err instanceof HttpError) return err;
 
@@ -22,17 +21,14 @@ function toHttpError(err: unknown): HttpError | null {
     if (err.code === "P2002") return new HttpError(409, "A record with these values already exists");
     if (err.code === "P2025") return new HttpError(404, "Resource not found");
     if (err.code === "P2003") return new HttpError(400, "Related record does not exist");
+    return null;
   }
 
-  // Malformed JSON body (thrown by express.json()).
-  if (err instanceof SyntaxError && "status" in err && err.status === 400) {
-    return new HttpError(400, "Invalid JSON body");
-  }
-
-  // Body too large and other http-errors style errors from body-parser.
-  if (err instanceof Error && "status" in err && "expose" in err && err.expose) {
+  // Errors from express.json(): bad JSON, body too large, etc.
+  if (err instanceof Error && "status" in err) {
     const status = Number(err.status);
-    if (status >= 400 && status < 500) return new HttpError(status, err.message);
+    if (err instanceof SyntaxError && status === 400) return new HttpError(400, "Invalid JSON body");
+    if ("expose" in err && err.expose && status >= 400 && status < 500) return new HttpError(status, err.message);
   }
 
   return null;
@@ -41,17 +37,15 @@ function toHttpError(err: unknown): HttpError | null {
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   const httpError = toHttpError(err);
 
-  if (!httpError) {
-    console.error(err);
-    res.status(500).json({
-      error: "Internal server error",
-      ...(config.nodeEnv === "development" && err instanceof Error && { details: err.message }),
-    });
+  if (httpError) {
+    const body: { error: string; details?: unknown } = { error: httpError.message };
+    if (httpError.details !== undefined) body.details = httpError.details;
+    res.status(httpError.statusCode).json(body);
     return;
   }
 
-  res.status(httpError.statusCode).json({
-    error: httpError.message,
-    ...(httpError.details !== undefined && { details: httpError.details }),
-  });
+  console.error(err);
+  const body: { error: string; details?: string } = { error: "Internal server error" };
+  if (config.nodeEnv === "development" && err instanceof Error) body.details = err.message;
+  res.status(500).json(body);
 };

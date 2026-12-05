@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import request from "supertest";
 import app from "../src/app";
 import { dbSchema, prisma } from "../src/lib/prisma";
-import type { Role } from "../src/types/api";
+import type { Role, TaskPriority, TaskStatus } from "../src/types/api";
 import { toDbStatus } from "../src/utils/serializers";
 import { signToken } from "../src/utils/jwt";
 
@@ -43,16 +43,16 @@ export async function createProject(memberIds: string[], name = "Project") {
   });
 }
 
-/** Creates tasks directly in the database, appended to their column. */
+// Creates a task directly in the database at the end of its column.
 export async function createTask(
   projectId: string,
   data: {
     title?: string;
-    status?: "todo" | "in-progress" | "completed";
+    status?: TaskStatus;
     createdById?: string;
     assignedToId?: string | null;
     description?: string;
-    priority?: "low" | "medium" | "high";
+    priority?: TaskPriority;
   } = {},
 ) {
   const status = toDbStatus(data.status ?? "todo");
@@ -71,8 +71,8 @@ export async function createTask(
   });
 }
 
-/** Task ids of a column in position order, and a check that positions are 0..n-1. */
-export async function columnIds(projectId: string, status: "todo" | "in-progress" | "completed") {
+// Task ids of a column in position order. Throws if positions are not 0..n-1.
+export async function columnIds(projectId: string, status: TaskStatus) {
   const tasks = await prisma.task.findMany({
     where: { projectId, status: toDbStatus(status) },
     orderBy: { position: "asc" },

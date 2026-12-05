@@ -12,7 +12,7 @@ function ProjectOverview({ tasks }: ProjectOverviewProps) {
 
   const stats = [
     { title: 'Total Tasks', value: tasks.length, icon: ListTodo },
-    { title: 'To do', value: countByStatus('todo'), icon: Clock3 },
+    { title: 'Pending', value: countByStatus('todo'), icon: Clock3 },
     { title: 'In progress', value: countByStatus('in-progress'), icon: LoaderCircle },
     { title: 'Completed', value: countByStatus('completed'), icon: CircleCheck },
   ]

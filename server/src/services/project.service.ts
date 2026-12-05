@@ -1,66 +1,55 @@
 import { prisma } from "../lib/prisma";
-import {
-  closeProjectRoom,
-  emitMemberAdded,
-  emitMemberRemoved,
-  emitTaskAssigned,
-} from "../socket/events";
-import type { ProjectDto, ProjectMemberDto } from "../types/api";
+import { closeProjectRoom, emitMemberAdded, emitMemberRemoved, emitTaskAssigned } from "../socket/events";
 import type { AuthUser } from "../types/auth";
 import { badRequest, conflict, notFound } from "../utils/httpError";
 import { toProjectDto, toProjectMemberDto, toTaskDto } from "../utils/serializers";
-import { assertProjectAccess, isAdmin } from "./access.service";
+import { checkProjectAccess, isAdmin } from "./access.service";
 
-const withMemberIds = { members: { select: { userId: true }, orderBy: { joinedAt: "asc" } } } as const;
+// Every project response includes the member ids.
+const includeMembers = { members: { select: { userId: true }, orderBy: { joinedAt: "asc" } } } as const;
 
-async function assertProjectExists(id: string) {
+async function checkProjectExists(id: string) {
   const project = await prisma.project.findUnique({ where: { id }, select: { id: true } });
   if (!project) throw notFound("Project not found");
 }
 
-export async function listProjects(user: AuthUser): Promise<ProjectDto[]> {
-  const projects = await prisma.project.findMany({
-    where: isAdmin(user) ? {} : { members: { some: { userId: user.id } } },
-    include: withMemberIds,
-    orderBy: { createdAt: "asc" },
-  });
+export async function listProjects(user: AuthUser) {
+  const where = isAdmin(user) ? {} : { members: { some: { userId: user.id } } };
+  const projects = await prisma.project.findMany({ where, include: includeMembers, orderBy: { createdAt: "asc" } });
   return projects.map(toProjectDto);
 }
 
-export async function getProject(user: AuthUser, id: string): Promise<ProjectDto> {
-  await assertProjectAccess(user, id);
-  const project = await prisma.project.findUniqueOrThrow({ where: { id }, include: withMemberIds });
+export async function getProject(user: AuthUser, id: string) {
+  await checkProjectAccess(user, id);
+  const project = await prisma.project.findUniqueOrThrow({ where: { id }, include: includeMembers });
   return toProjectDto(project);
 }
 
-export async function createProject(
-  actor: AuthUser,
-  input: { name: string; description: string },
-): Promise<ProjectDto> {
+export async function createProject(user: AuthUser, input: { name: string; description: string }) {
   const project = await prisma.project.create({
     data: {
       name: input.name,
       description: input.description,
-      createdById: actor.id,
-      members: { create: { userId: actor.id } },
+      createdById: user.id,
+      members: { create: { userId: user.id } },
     },
-    include: withMemberIds,
+    include: includeMembers,
   });
   return toProjectDto(project);
 }
 
-export async function updateProject(id: string, input: { name?: string; description?: string }): Promise<ProjectDto> {
-  const project = await prisma.project.update({ where: { id }, data: input, include: withMemberIds });
+export async function updateProject(id: string, input: { name?: string; description?: string }) {
+  const project = await prisma.project.update({ where: { id }, data: input, include: includeMembers });
   return toProjectDto(project);
 }
 
-export async function deleteProject(id: string): Promise<void> {
+export async function deleteProject(id: string) {
   await prisma.project.delete({ where: { id } });
   closeProjectRoom(id);
 }
 
-export async function listMembers(user: AuthUser, projectId: string): Promise<ProjectMemberDto[]> {
-  await assertProjectAccess(user, projectId);
+export async function listMembers(user: AuthUser, projectId: string) {
+  await checkProjectAccess(user, projectId);
   const members = await prisma.projectMember.findMany({
     where: { projectId },
     include: { user: true },
@@ -69,17 +58,14 @@ export async function listMembers(user: AuthUser, projectId: string): Promise<Pr
   return members.map(toProjectMemberDto);
 }
 
-export async function addMember(projectId: string, userId: string): Promise<ProjectMemberDto> {
-  await assertProjectExists(projectId);
+export async function addMember(projectId: string, userId: string) {
+  await checkProjectExists(projectId);
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw notFound("User not found");
   if (!user.isActive) throw badRequest("Inactive users cannot be added to a project");
 
-  const existing = await prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId } },
-    select: { id: true },
-  });
+  const existing = await prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } });
   if (existing) throw conflict("User is already a member of this project");
 
   const member = await prisma.projectMember.create({ data: { projectId, userId }, include: { user: true } });
@@ -88,20 +74,21 @@ export async function addMember(projectId: string, userId: string): Promise<Proj
   return dto;
 }
 
-export async function removeMember(projectId: string, userId: string): Promise<void> {
-  await assertProjectExists(projectId);
+// Removing a member also unassigns them from the project's tasks.
+export async function removeMember(projectId: string, userId: string) {
+  await checkProjectExists(projectId);
 
-  const unassignedTasks = await prisma.$transaction(async (tx) => {
+  const tasks = await prisma.$transaction(async (tx) => {
     const { count } = await tx.projectMember.deleteMany({ where: { projectId, userId } });
     if (count === 0) throw notFound("User is not a member of this project");
 
-    const tasks = await tx.task.findMany({ where: { projectId, assignedToId: userId }, select: { id: true } });
+    const assigned = await tx.task.findMany({ where: { projectId, assignedToId: userId }, select: { id: true } });
     await tx.task.updateMany({ where: { projectId, assignedToId: userId }, data: { assignedToId: null } });
-    return tx.task.findMany({ where: { id: { in: tasks.map((task) => task.id) } } });
+    return tx.task.findMany({ where: { id: { in: assigned.map((task) => task.id) } } });
   });
 
   emitMemberRemoved(projectId, userId);
-  for (const task of unassignedTasks) {
+  for (const task of tasks) {
     emitTaskAssigned(toTaskDto(task), userId);
   }
 }

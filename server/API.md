@@ -37,7 +37,7 @@ Tasks can only be assigned to **active members** of the task's project.
 
 ```ts
 type Role = 'admin' | 'user'
-type TaskStatus = 'todo' | 'in-progress' | 'completed'
+type TaskStatus = 'todo' | 'in-progress' | 'completed' // the UI shows 'todo' as "Pending"
 type TaskPriority = 'low' | 'medium' | 'high'
 
 interface User { id; name; email; role: Role; isActive: boolean; createdAt; updatedAt }
@@ -200,5 +200,4 @@ notifications. Apply `task:reordered` positions to keep column order in sync.
 
 ## Health
 
-`GET /health` (public) → `{ status, environment, uptime, timestamp }` (not wrapped in `data`,
-kept as before because the frontend already uses this shape).
+`GET /health` (public) → `{ status, environment, uptime, timestamp }` (not wrapped in `data`).

@@ -27,7 +27,6 @@ const mainItems: NavItem[] = [
   { title: 'Projects', path: '/projects', icon: FolderKanban },
 ]
 
-// Only visible to admins.
 const adminItems: NavItem[] = [
   { title: 'Users', path: '/users', icon: Users },
   { title: 'Roles', path: '/roles', icon: Shield },
@@ -38,13 +37,12 @@ function AppSidebar() {
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
 
-  const isActive = (path: string) => (path === '/' ? pathname === '/' : pathname.startsWith(path))
 
   const renderItems = (items: NavItem[]) => (
     <SidebarMenu>
       {items.map((item) => (
         <SidebarMenuItem key={item.path}>
-          <SidebarMenuButton asChild isActive={isActive(item.path)} tooltip={item.title}>
+          <SidebarMenuButton asChild isActive={pathname.startsWith(item.path)} tooltip={item.title}>
             <NavLink to={item.path} onClick={() => setOpenMobile(false)}>
               <item.icon />
               <span>{item.title}</span>

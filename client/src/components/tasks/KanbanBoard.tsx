@@ -4,7 +4,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   useDroppable,
   useSensor,
@@ -22,16 +22,16 @@ import { statusLabels, statuses } from '@/lib/task-options'
 import type { Task, TaskStatus } from '@/types/task'
 
 interface KanbanBoardProps extends TaskHandlers {
-  tasks: Task[] // already filtered to the visible project / search
+  tasks: Task[]
 }
 
 function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
   const { startMove, moveTask, finishMove, cancelMove } = useApp()
   const [activeTask, setActiveTask] = useState<Task | null>(null)
 
-  // A small drag distance lets a plain click still open the task.
+  // A click still opens the task, and on touch screens a long press starts the drag so swiping scrolls the board.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
     useSensor(KeyboardSensor),
   )
@@ -41,7 +41,7 @@ function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
     startMove(String(event.active.id))
   }
 
-  // Move across columns while dragging so the card follows the pointer.
+  // Move to another column while dragging so the card follows the pointer.
   const handleDragOver = ({ active, over }: DragOverEvent) => {
     if (!over) return
     const activeItem = tasks.find((task) => task.id === active.id)
@@ -51,7 +51,6 @@ function KanbanBoard({ tasks, ...handlers }: KanbanBoardProps) {
     }
   }
 
-  // Reorder inside a column once the card is dropped, then save the new position.
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveTask(null)
     finishMove(String(active.id), over ? String(over.id) : null)
@@ -128,7 +127,6 @@ function SortableTaskCard({ task, ...handlers }: { task: Task } & TaskHandlers) 
   return (
     <div
       ref={setNodeRef}
-      // dnd-kit supplies the transform at runtime; there is no Tailwind equivalent.
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={isDragging ? 'opacity-40' : ''}
       {...attributes}

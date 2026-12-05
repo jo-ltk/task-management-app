@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { arrayMove } from '@dnd-kit/sortable'
 import { io } from 'socket.io-client'
 import { toast } from 'sonner'
 import * as authApi from '@/api/auth'
@@ -8,102 +7,57 @@ import * as projectsApi from '@/api/projects'
 import * as tasksApi from '@/api/tasks'
 import * as usersApi from '@/api/users'
 import { newId } from '@/lib/format'
-import { statusLabels, statuses } from '@/lib/task-options'
+import { statusLabels } from '@/lib/task-options'
+import {
+  applyPositions,
+  columnPosition,
+  renumberProject,
+  reorder,
+  replaceProjectTasks,
+  sortTasks,
+  upsertTask,
+} from '@/lib/task-list'
 import type { Notification } from '@/types/notification'
 import type { Project, ProjectMember } from '@/types/project'
 import type { Task, TaskPosition, TaskStatus } from '@/types/task'
 import type { User } from '@/types/user'
 import { AppContext, type AppContextValue } from './app-context'
 
-// --- helpers for the task list ---
-// The order of the flat task array decides the order inside each board column,
-// so the list is always kept sorted by position (Array.sort is stable).
-
-function isStatus(value: string): value is TaskStatus {
-  return (statuses as string[]).includes(value)
+// Adds project members to the user list, skipping users already in it.
+function addMembers(list: User[], members: ProjectMember[]) {
+  const result = [...list]
+  for (const { joinedAt, ...member } of members) {
+    if (!result.some((user) => user.id === member.id)) result.push({ ...member, createdAt: joinedAt })
+  }
+  return result
 }
 
-function sortTasks(list: Task[]) {
-  return [...list].sort((a, b) => a.position - b.position)
+// Only the name and email fields that really changed (the API stores emails in lower case).
+function accountChanges(user: User, values: { name: string; email: string }) {
+  const changes: { name?: string; email?: string } = {}
+  if (values.name !== user.name) changes.name = values.name
+  if (values.email.toLowerCase() !== user.email) changes.email = values.email
+  return changes
 }
 
-function upsertTask(list: Task[], task: Task) {
-  const exists = list.some((item) => item.id === task.id)
-  return sortTasks(exists ? list.map((item) => (item.id === task.id ? task : item)) : [...list, task])
-}
-
-function applyPositions(list: Task[], positions: TaskPosition[]) {
-  const byId = new Map(positions.map((item) => [item.id, item]))
-  return sortTasks(
-    list.map((task) => {
-      const change = byId.get(task.id)
-      return change ? { ...task, status: change.status, position: change.position } : task
-    }),
+function addMemberId(list: Project[], projectId: string, userId: string) {
+  return list.map((project) =>
+    project.id === projectId && !project.memberIds.includes(userId)
+      ? { ...project, memberIds: [...project.memberIds, userId] }
+      : project,
   )
 }
 
-// Rewrites positions of one project's tasks to match the current array order.
-function renumberProject(list: Task[], projectId: string) {
-  const counters: Record<string, number> = {}
-  return list.map((task) => {
-    if (task.projectId !== projectId) return task
-    const position = counters[task.status] ?? 0
-    counters[task.status] = position + 1
-    return task.position === position ? task : { ...task, position }
-  })
+function removeMemberId(list: Project[], projectId: string, userId: string) {
+  return list.map((project) =>
+    project.id === projectId ? { ...project, memberIds: project.memberIds.filter((id) => id !== userId) } : project,
+  )
 }
 
-function columnPosition(list: Task[], task: Task) {
-  return list
-    .filter((item) => item.projectId === task.projectId && item.status === task.status)
-    .findIndex((item) => item.id === task.id)
-}
-
-// overId is either a column (a status) or another task.
-function reorder(current: Task[], activeId: string, overId: string): Task[] {
-  const activeIndex = current.findIndex((task) => task.id === activeId)
-  if (activeIndex === -1) return current
-  const active = current[activeIndex]
-
-  if (isStatus(overId)) {
-    if (active.status === overId) return current
-    const lastInColumn = current.findLastIndex(
-      (task) => task.id !== activeId && task.projectId === active.projectId && task.status === overId,
-    )
-    const moved = current.map((task) => (task.id === activeId ? { ...task, status: overId } : task))
-    return lastInColumn === -1
-      ? arrayMove(moved, activeIndex, moved.length - 1)
-      : arrayMove(moved, activeIndex, lastInColumn < activeIndex ? lastInColumn + 1 : lastInColumn)
-  }
-
-  const overIndex = current.findIndex((task) => task.id === overId)
-  if (overIndex === -1 || overIndex === activeIndex) return current
-  const moved = current.map((task) => (task.id === activeId ? { ...task, status: current[overIndex].status } : task))
-  return arrayMove(moved, activeIndex, overIndex)
-}
-
-function memberToUser(member: ProjectMember): User {
-  return {
-    id: member.id,
-    name: member.name,
-    email: member.email,
-    role: member.role,
-    isActive: member.isActive,
-    createdAt: member.joinedAt,
-  }
-}
-
-function addUserIfMissing(list: User[], user: User) {
-  return list.some((item) => item.id === user.id) ? list : [...list, user]
-}
-
-// Normal users cannot list all users, so their user list is built from the
-// members of the projects they belong to.
+// Normal users cannot list all users, so their list is built from project members.
 async function loadUsersFromMembers(projects: Project[], self: User) {
   const memberLists = await Promise.all(projects.map((project) => projectsApi.listMembers(project.id)))
-  let list: User[] = [self]
-  for (const member of memberLists.flat()) list = addUserIfMissing(list, memberToUser(member))
-  return list
+  return addMembers([self], memberLists.flat())
 }
 
 interface DragState {
@@ -124,14 +78,13 @@ function AppProvider({ children }: { children: ReactNode }) {
   const [selectedProjectId, setSelectedProjectId] = useState('')
   const [search, setSearch] = useState('')
 
-  // Latest values for socket handlers and drag and drop, which run outside render.
+  // Latest values for the socket handlers and drag and drop.
   const latest = useRef({ tasks, projects, currentUser })
   useEffect(() => {
     latest.current = { tasks, projects, currentUser }
   })
   const dragState = useRef<DragState | null>(null)
-  // Tasks changed by this user in the last few seconds; used to skip
-  // notifications about their own actions.
+  // Tasks this user changed in the last few seconds, so they are not notified about their own changes.
   const ownChanges = useRef(new Set<string>())
 
   const markOwn = (taskId: string) => {
@@ -236,21 +189,19 @@ function AppProvider({ children }: { children: ReactNode }) {
     const projectName = (projectId: string) =>
       latest.current.projects.find((project) => project.id === projectId)?.name ?? 'a project'
 
+    const saveTask = (task: Task) => setTasks((current) => upsertTask(current, task))
+
     socket.on('task:created', ({ task }: { task: Task }) => {
-      setTasks((current) => upsertTask(current, task))
+      saveTask(task)
       if (task.createdById !== userId) notify(`New task "${task.title}" in ${projectName(task.projectId)}`)
     })
-    socket.on('task:updated', ({ task }: { task: Task }) => {
-      setTasks((current) => upsertTask(current, task))
-    })
+    socket.on('task:updated', ({ task }: { task: Task }) => saveTask(task))
+    socket.on('task:status_changed', ({ task }: { task: Task }) => saveTask(task))
     socket.on('task:assigned', ({ task, previousAssigneeId }: { task: Task; previousAssigneeId: string | null }) => {
-      setTasks((current) => upsertTask(current, task))
+      saveTask(task)
       if (task.assigneeId === userId && previousAssigneeId !== userId && !isOwn(task)) {
         notify(`You were assigned to "${task.title}"`)
       }
-    })
-    socket.on('task:status_changed', ({ task }: { task: Task }) => {
-      setTasks((current) => upsertTask(current, task))
     })
     socket.on('task:deleted', ({ taskId }: { taskId: string }) => {
       setTasks((current) => current.filter((task) => task.id !== taskId))
@@ -265,21 +216,15 @@ function AppProvider({ children }: { children: ReactNode }) {
         void Promise.all([projectsApi.getProject(projectId), tasksApi.listTasks(projectId), projectsApi.listMembers(projectId)])
           .then(([project, projectTasks, members]) => {
             setProjects((current) => [...current.filter((item) => item.id !== project.id), project])
-            setTasks((current) => sortTasks([...current.filter((task) => task.projectId !== projectId), ...projectTasks]))
-            setUsers((current) => members.reduce((list, item) => addUserIfMissing(list, memberToUser(item)), current))
+            setTasks((current) => replaceProjectTasks(current, projectId, projectTasks))
+            setUsers((current) => addMembers(current, members))
             notify(`You were added to ${project.name}`)
           })
           .catch(() => undefined)
         return
       }
-      setProjects((current) =>
-        current.map((project) =>
-          project.id === projectId && !project.memberIds.includes(member.id)
-            ? { ...project, memberIds: [...project.memberIds, member.id] }
-            : project,
-        ),
-      )
-      setUsers((current) => addUserIfMissing(current, memberToUser(member)))
+      setProjects((current) => addMemberId(current, projectId, member.id))
+      setUsers((current) => addMembers(current, [member]))
     })
 
     socket.on('project:member_removed', ({ projectId, userId: removedId }: { projectId: string; userId: string }) => {
@@ -289,13 +234,7 @@ function AppProvider({ children }: { children: ReactNode }) {
         setTasks((current) => current.filter((task) => task.projectId !== projectId))
         return
       }
-      setProjects((current) =>
-        current.map((project) =>
-          project.id === projectId
-            ? { ...project, memberIds: project.memberIds.filter((id) => id !== removedId) }
-            : project,
-        ),
-      )
+      setProjects((current) => removeMemberId(current, projectId, removedId))
     })
 
     return () => {
@@ -322,7 +261,7 @@ function AppProvider({ children }: { children: ReactNode }) {
 
   const reloadProjectTasks = async (projectId: string) => {
     const fresh = await tasksApi.listTasks(projectId)
-    setTasks((current) => sortTasks([...current.filter((task) => task.projectId !== projectId), ...fresh]))
+    setTasks((current) => replaceProjectTasks(current, projectId, fresh))
   }
 
   const isAdmin = currentUser?.role === 'admin'
@@ -344,16 +283,14 @@ function AppProvider({ children }: { children: ReactNode }) {
       try {
         await authApi.logout()
       } catch {
-        // The session is cleared locally either way.
+        // Sign out locally even if the request fails.
       }
       clearSession()
       toast('Signed out')
     },
     updateProfile: async (values) => {
       if (!currentUser) return
-      const changes: { name?: string; email?: string } = {}
-      if (values.name !== currentUser.name) changes.name = values.name
-      if (values.email.toLowerCase() !== currentUser.email) changes.email = values.email
+      const changes = accountChanges(currentUser, values)
       if (Object.keys(changes).length === 0) return
       replaceUser(await authApi.updateMe(changes))
       toast.success('Profile updated')
@@ -479,14 +416,8 @@ function AppProvider({ children }: { children: ReactNode }) {
     addMember: (projectId, memberId) =>
       run(async () => {
         const member = await projectsApi.addMember(projectId, memberId)
-        setProjects((current) =>
-          current.map((project) =>
-            project.id === projectId && !project.memberIds.includes(member.id)
-              ? { ...project, memberIds: [...project.memberIds, member.id] }
-              : project,
-          ),
-        )
-        setUsers((current) => addUserIfMissing(current, memberToUser(member)))
+        setProjects((current) => addMemberId(current, projectId, member.id))
+        setUsers((current) => addMembers(current, [member]))
         toast.success(`${member.name} added to the project`)
       }),
     removeMember: (projectId, memberId) =>
@@ -494,13 +425,7 @@ function AppProvider({ children }: { children: ReactNode }) {
         await projectsApi.removeMember(projectId, memberId)
         const removedName = users.find((item) => item.id === memberId)?.name ?? 'Member'
         toast.success(`${removedName} removed from the project`)
-        setProjects((current) =>
-          current.map((project) =>
-            project.id === projectId
-              ? { ...project, memberIds: project.memberIds.filter((id) => id !== memberId) }
-              : project,
-          ),
-        )
+        setProjects((current) => removeMemberId(current, projectId, memberId))
         // The API unassigns the removed member's tasks in this project.
         setTasks((current) =>
           current.map((task) =>
@@ -517,9 +442,7 @@ function AppProvider({ children }: { children: ReactNode }) {
     updateUser: async (targetId, values) => {
       const user = users.find((item) => item.id === targetId)
       if (!user) return
-      const changes: { name?: string; email?: string; password?: string } = {}
-      if (values.name !== user.name) changes.name = values.name
-      if (values.email.toLowerCase() !== user.email) changes.email = values.email
+      const changes: { name?: string; email?: string; password?: string } = accountChanges(user, values)
       if (values.password) changes.password = values.password
       if (Object.keys(changes).length > 0) replaceUser(await usersApi.updateUser(targetId, changes))
       if (values.role !== user.role) replaceUser(await usersApi.changeRole(targetId, values.role))

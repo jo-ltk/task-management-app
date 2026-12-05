@@ -4,15 +4,15 @@ import { ArrowLeft, FolderKanban, Pencil, Trash2, UserMinus, UserPlus } from 'lu
 import ProjectOverview from '@/components/task-board/ProjectOverview'
 import ProjectFormDialog from '@/components/projects/ProjectFormDialog'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
+import { RoleBadge } from '@/components/shared/badges'
 import EmptyState from '@/components/shared/EmptyState'
+import OptionSelect from '@/components/shared/OptionSelect'
+import PageHeader from '@/components/shared/PageHeader'
 import UserAvatar from '@/components/shared/UserAvatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useApp } from '@/context/app-context'
 import { formatDate } from '@/lib/format'
-import { roleLabels } from '@/lib/task-options'
 
 function ProjectDetailsPage() {
   const { projectId } = useParams()
@@ -58,34 +58,35 @@ function ProjectDetailsPage() {
         </Link>
       </Button>
 
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="font-heading text-3xl tracking-tight md:text-4xl">{project.name}</h2>
-          <p className="text-sm text-muted-foreground">{project.description || 'No description.'}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Created {formatDate(project.createdAt)}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={() => {
-              selectProject(project.id)
-              navigate('/tasks')
-            }}
-          >
-            View tasks
-          </Button>
-          {isAdmin && (
-            <>
-              <Button variant="outline" onClick={() => setEditOpen(true)}>
-                <Pencil /> Edit
-              </Button>
-              <Button variant="outline" onClick={() => setDeleteOpen(true)}>
-                <Trash2 /> Delete
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title={project.name}
+        description={project.description || 'No description.'}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                selectProject(project.id)
+                navigate('/tasks')
+              }}
+            >
+              View tasks
+            </Button>
+            {isAdmin && (
+              <>
+                <Button variant="outline" onClick={() => setEditOpen(true)}>
+                  <Pencil /> Edit
+                </Button>
+                <Button variant="outline" onClick={() => setDeleteOpen(true)}>
+                  <Trash2 /> Delete
+                </Button>
+              </>
+            )}
+          </div>
+        }
+      >
+        <p className="mt-1 text-xs text-muted-foreground">Created {formatDate(project.createdAt)}</p>
+      </PageHeader>
 
       <ProjectOverview tasks={projectTasks} />
 
@@ -96,23 +97,19 @@ function ProjectDetailsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {isAdmin && (
-          <div className="flex flex-wrap gap-2">
-            <Select value={memberToAdd} onValueChange={setMemberToAdd}>
-              <SelectTrigger className="w-full sm:w-64" aria-label="Select a user to add">
-                <SelectValue placeholder={availableUsers.length ? 'Select a user' : 'Everyone is already a member'} />
-              </SelectTrigger>
-              <SelectContent>
-                {availableUsers.map((user) => (
-                  <SelectItem key={user.id} value={user.id}>
-                    {user.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button onClick={handleAddMember} disabled={!memberToAdd}>
-              <UserPlus /> Add member
-            </Button>
-          </div>
+            <div className="flex flex-wrap gap-2">
+              <OptionSelect
+                value={memberToAdd}
+                onChange={setMemberToAdd}
+                options={availableUsers.map((user) => ({ value: user.id, label: user.name }))}
+                className="w-full sm:w-64"
+                label="Select a user to add"
+                placeholder={availableUsers.length ? 'Select a user' : 'Everyone is already a member'}
+              />
+              <Button onClick={handleAddMember} disabled={!memberToAdd}>
+                <UserPlus /> Add member
+              </Button>
+            </div>
           )}
 
           {members.length === 0 ? (
@@ -129,7 +126,7 @@ function ProjectDetailsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant={member.role === 'admin' ? 'default' : 'secondary'}>{roleLabels[member.role]}</Badge>
+                    <RoleBadge role={member.role} />
                     {isAdmin && (
                       <Button variant="ghost" size="sm" onClick={() => removeMember(project.id, member.id)}>
                         <UserMinus /> Remove

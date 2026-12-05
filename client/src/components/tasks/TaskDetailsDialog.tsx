@@ -1,11 +1,13 @@
 import { Pencil, Trash2 } from 'lucide-react'
+import { PriorityBadge } from '@/components/shared/badges'
+import DetailItem from '@/components/shared/DetailItem'
 import UserAvatar from '@/components/shared/UserAvatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useApp } from '@/context/app-context'
 import { formatDate } from '@/lib/format'
-import { priorityBadgeVariant, priorityLabels, statusLabels } from '@/lib/task-options'
+import { statusLabels } from '@/lib/task-options'
 import type { Task } from '@/types/task'
 
 interface TaskDetailsDialogProps {
@@ -19,6 +21,8 @@ function TaskDetailsDialog({ task, onClose, onEdit, onDelete }: TaskDetailsDialo
   const { users, projects, canEditTask, canDeleteTask } = useApp()
   const assignee = users.find((user) => user.id === task?.assigneeId)
   const project = projects.find((item) => item.id === task?.projectId)
+  const canEdit = task !== null && canEditTask(task)
+  const canDelete = task !== null && canDeleteTask(task)
 
   return (
     <Dialog open={task !== null} onOpenChange={(open) => !open && onClose()}>
@@ -33,40 +37,25 @@ function TaskDetailsDialog({ task, onClose, onEdit, onDelete }: TaskDetailsDialo
             <p className="text-sm whitespace-pre-wrap">{task.description || 'No description.'}</p>
 
             <dl className="grid grid-cols-2 gap-4 text-sm">
-              <div className="grid gap-1">
-                <dt className="text-muted-foreground">Status</dt>
-                <dd>
-                  <Badge variant="secondary">{statusLabels[task.status]}</Badge>
-                </dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-muted-foreground">Priority</dt>
-                <dd>
-                  <Badge variant={priorityBadgeVariant[task.priority]}>{priorityLabels[task.priority]}</Badge>
-                </dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-muted-foreground">Assignee</dt>
-                <dd>{assignee ? <UserAvatar user={assignee} showName /> : 'Unassigned'}</dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-muted-foreground">Due date</dt>
-                <dd>{task.dueDate ? formatDate(task.dueDate) : 'Not set'}</dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-muted-foreground">Created</dt>
-                <dd>{formatDate(task.createdAt)}</dd>
-              </div>
+              <DetailItem label="Status">
+                <Badge variant="secondary">{statusLabels[task.status]}</Badge>
+              </DetailItem>
+              <DetailItem label="Priority">
+                <PriorityBadge priority={task.priority} />
+              </DetailItem>
+              <DetailItem label="Assignee">{assignee ? <UserAvatar user={assignee} showName /> : 'Unassigned'}</DetailItem>
+              <DetailItem label="Due date">{task.dueDate ? formatDate(task.dueDate) : 'Not set'}</DetailItem>
+              <DetailItem label="Created">{formatDate(task.createdAt)}</DetailItem>
             </dl>
 
-            {(canEditTask(task) || canDeleteTask(task)) && (
+            {(canEdit || canDelete) && (
               <DialogFooter>
-                {canDeleteTask(task) && (
+                {canDelete && (
                   <Button variant="outline" onClick={() => onDelete(task)}>
                     <Trash2 /> Delete
                   </Button>
                 )}
-                {canEditTask(task) && (
+                {canEdit && (
                   <Button onClick={() => onEdit(task)}>
                     <Pencil /> Edit
                   </Button>

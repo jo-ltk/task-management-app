@@ -1,10 +1,28 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, CheckCheck, ListTodo, Workflow } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { LoginPanel } from '@/pages/LoginPage'
 import DashboardPage from '@/pages/DashboardPage'
 import { useApp } from '@/context/app-context'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import LandingButton from '@/components/landing/LandingButton'
+import LoginPanel from '@/components/landing/LoginPanel'
+
+const navLinks = [
+  { href: '#ideas', label: 'Features' },
+  { href: '#flow', label: 'How it works' },
+  { href: '#studio', label: 'About' },
+]
+
+const footerLink = 'font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl'
+
+function FooterHeading({ number, label }: { number: string; label: string }) {
+  return (
+    <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90">
+      <span className="grid size-7 place-items-center bg-still-cream/15">{number}</span>
+      <span className="rounded-full bg-still-cream/15 px-3 py-1.5">{label}</span>
+    </p>
+  )
+}
 
 const principles = [
   {
@@ -17,51 +35,65 @@ const principles = [
   {
     number: '02',
     title: 'Track progress',
-    description: 'Move tasks through Todo, In Progress and Completed. Use the board or list to see where the work stands.',
+    description: 'Move tasks through Pending, In Progress and Completed. Use the board or list to see where the work stands.',
     icon: Workflow,
-    surface: 'bg-still-terracotta text-still-cream',
+    surface: 'bg-still-terracotta text-still-cream md:mt-[5vh]',
   },
   {
     number: '03',
     title: 'Finish together',
     description: 'Keep projects, assignees and deadlines in view. Your team can spot blockers and celebrate what is done.',
     icon: CheckCheck,
-    surface: 'bg-still-sand text-still-ink-secondary',
+    surface: 'bg-still-sand text-still-ink-secondary md:mt-[10vh]',
   },
 ]
 
 const manifesto = 'Turn project plans into clear tasks. Assign owners, set priorities, track progress and know what needs attention next.'
 const words = manifesto.split(' ')
-const heroVideoUrl = 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets/coverr-flicking-through-a-book-9807-1080p.mp4'
-const ctaVideoUrl = 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets/coverr-a-guy-crosses-a-road-in-a-city-1246-1080p.mp4'
+const assetUrl = 'https://ocjrpsmmdweoodbkmest.supabase.co/storage/v1/object/public/task-manager-assets'
+const heroVideoUrl = `${assetUrl}/coverr-flicking-through-a-book-9807-1080p.mp4`
+const ctaVideoUrl = `${assetUrl}/coverr-a-guy-crosses-a-road-in-a-city-1246-1080p.mp4`
+
+function BackgroundVideo({ src }: { src: string }) {
+  return (
+    <video className="absolute inset-0 z-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
+      <source src={src} />
+    </video>
+  )
+}
+
+const mobileQuery = '(max-width: 900px)'
+const year = new Date().getFullYear()
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function LandingPage() {
   const { currentUser } = useApp()
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const [isMobileViewport, setIsMobileViewport] = useState(() => window.matchMedia('(max-width: 900px)').matches)
-  const [visibleCards, setVisibleCards] = useState<number[]>([])
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [loginOpen, setLoginOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(mobileQuery).matches)
+  const [visibleCards, setVisibleCards] = useState<number[]>(() => (reducedMotion() ? [0, 1, 2] : []))
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
+  // Set when a signed-out user was sent here from a page that needs a login.
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/dashboard'
 
   useEffect(() => {
-    const mobileViewport = window.matchMedia('(max-width: 900px)')
-    const updateViewport = () => setIsMobileViewport(mobileViewport.matches)
-    updateViewport()
-    mobileViewport.addEventListener('change', updateViewport)
-    return () => mobileViewport.removeEventListener('change', updateViewport)
+    const query = window.matchMedia(mobileQuery)
+    const update = () => setIsMobile(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
   }, [])
 
+  // /?signin=1 opens the sign-in dialog, then the param is removed from the URL.
   useEffect(() => {
-    if (searchParams.get('signin') === '1') {
-      setLoginOpen(true)
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.delete('signin')
-      setSearchParams(nextParams, { replace: true })
-    }
-  }, [searchParams, setSearchParams])
+    if (searchParams.get('signin') !== '1') return
+    setLoginOpen(true)
+    const next = new URLSearchParams(searchParams)
+    next.delete('signin')
+    setSearchParams(next, { replace: true, state: location.state })
+  }, [searchParams, setSearchParams, location.state])
 
   useEffect(() => {
     if (!location.hash) return
@@ -70,14 +102,11 @@ function LandingPage() {
 
   useEffect(() => {
     const updateProgress = () => {
-      const getProgress = (id: string) => {
-        const section = document.getElementById(id)
-        if (!section) return 0
-        const bounds = section.getBoundingClientRect()
-        const progress = (window.innerHeight * 0.85 - bounds.top) / (bounds.height + window.innerHeight * 0.2)
-        return Math.min(1, Math.max(0, progress))
-      }
-      setScrollProgress(getProgress('flow'))
+      const section = document.getElementById('flow')
+      if (!section) return
+      const bounds = section.getBoundingClientRect()
+      const progress = (window.innerHeight * 0.85 - bounds.top) / (bounds.height + window.innerHeight * 0.2)
+      setScrollProgress(Math.min(1, Math.max(0, progress)))
     }
 
     updateProgress()
@@ -90,12 +119,7 @@ function LandingPage() {
   }, [])
 
   useEffect(() => {
-    const cards = document.querySelectorAll('[data-principle-card]')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      setVisibleCards([0, 1, 2])
-      return
-    }
-
+    if (reducedMotion()) return
     const observer = new IntersectionObserver((entries) => {
       setVisibleCards((visible) => {
         const next = new Set(visible)
@@ -106,48 +130,35 @@ function LandingPage() {
       })
     }, { threshold: 0.35 })
 
-    cards.forEach((card) => observer.observe(card))
+    document.querySelectorAll('[data-principle-card]').forEach((card) => observer.observe(card))
     return () => observer.disconnect()
   }, [])
 
   if (currentUser) return <DashboardPage />
 
-  const handleLoginOpenChange = (open: boolean) => {
-    setLoginOpen(open)
-    if (!open && searchParams.has('signin')) {
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.delete('signin')
-      setSearchParams(nextParams, { replace: true })
-    }
-  }
-
   const openLogin = () => setLoginOpen(true)
 
   return (
     <main className="overflow-x-clip bg-still-cream text-still-ink">
-      <section id="top" className="landing-hero relative min-h-[max(100svh,36rem)] overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
-        {heroVideoUrl && (
-          <video className="absolute inset-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
-            <source src={heroVideoUrl} />
-          </video>
-        )}
+      <section id="top" className="relative min-h-[max(100svh,36rem)] overflow-hidden bg-gradient-to-br from-studio-stone via-studio-clay to-studio-bark text-still-cream">
+        <BackgroundVideo src={heroVideoUrl} />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-still-ink/35 via-still-ink/15 to-still-ink/50" />
 
         <nav className="absolute right-4 top-4 z-20 flex items-start gap-1 bg-still-ink/15 p-1 backdrop-blur-sm sm:right-8 sm:top-8">
           <div className="hidden items-center gap-1 md:flex">
-            <a href="#ideas" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">Features</a>
-            <a href="#flow" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">How it works</a>
-            <a href="#studio" className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">About</a>
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} className="px-3 py-2 text-sm transition-colors hover:bg-still-cream/15">{link.label}</a>
+            ))}
           </div>
           <div className="relative md:hidden">
-            <button type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen((open) => !open)} className="bg-still-ink/40 px-4 py-2.5 text-sm font-medium text-still-cream transition-colors hover:bg-still-ink/60">{menuOpen ? 'Close' : 'Menu'}</button>
+            <LandingButton variant="glass" arrow={false} aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen(!menuOpen)} className="px-4 py-2.5 text-sm">{menuOpen ? 'Close' : 'Menu'}</LandingButton>
             {menuOpen && <div id="hero-menu" className="absolute right-0 top-full mt-1 grid min-w-40 gap-1 bg-still-ink/90 p-2 text-sm shadow-lg backdrop-blur-sm">
-              <a href="#ideas" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">Features</a>
-              <a href="#flow" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">How it works</a>
-              <a href="#studio" onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">About</a>
+              {navLinks.map((link) => (
+                <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)} className="px-3 py-2 hover:bg-still-cream/10">{link.label}</a>
+              ))}
             </div>}
           </div>
-          <button type="button" onClick={openLogin} className="inline-flex items-center gap-2 bg-still-cream px-3 py-2.5 text-sm font-medium text-still-ink transition-colors hover:bg-still-sand sm:px-4">Sign in <ArrowUpRight className="size-4" /></button>
+          <LandingButton onClick={openLogin} className="px-3 py-2.5 text-sm sm:px-4">Sign in</LandingButton>
         </nav>
 
         <h1 className="pointer-events-none absolute inset-0 font-heading leading-[0.78] tracking-[-0.04em] text-still-cream">
@@ -157,7 +168,7 @@ function LandingPage() {
         <div className="absolute inset-x-3 bottom-8 z-10 flex items-end justify-between gap-2 sm:inset-x-8 sm:bottom-10 md:inset-x-12 md:bottom-12">
           <div className="max-w-[52%] md:max-w-[min(32vw,24rem)]">
             <p className="mb-3 text-sm leading-tight drop-shadow sm:mb-4 sm:text-base md:text-lg"><span className="block">Plan tasks clearly.</span><span className="block">Keep projects moving.</span></p>
-            <button type="button" onClick={openLogin} className="inline-flex items-center gap-1 whitespace-nowrap bg-still-cream px-2.5 py-2.5 text-[10px] font-medium text-still-ink transition-transform hover:-translate-y-0.5 sm:gap-2 sm:px-4 sm:text-sm">Open your Task Manager <ArrowUpRight className="size-3.5 sm:size-4" /></button>
+            <LandingButton onClick={openLogin} arrow={false} className="gap-1 whitespace-nowrap px-2.5 py-2.5 text-[10px] transition-transform hover:-translate-y-0.5 hover:bg-still-cream sm:gap-2 sm:px-4 sm:text-sm">Open your Task Manager <ArrowUpRight className="size-3.5 sm:size-4" /></LandingButton>
           </div>
           <span aria-hidden="true" className="whitespace-nowrap text-right font-heading text-[clamp(1.5rem,9vw,9rem)] leading-[0.78] tracking-[-0.04em] sm:text-[clamp(3rem,9vw,9rem)]">MANAGER</span>
         </div>
@@ -187,7 +198,7 @@ function LandingPage() {
               <article
                 key={number}
                 data-principle-card={index}
-                className={`relative flex flex-col gap-10 p-6 transition-all duration-700 motion-reduce:transition-none sm:gap-12 sm:p-8 md:min-h-[34rem] md:justify-between md:gap-8 md:p-10 ${surface} ${index === 1 ? 'md:mt-[5vh]' : ''} ${index === 2 ? 'md:mt-[10vh]' : ''} ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
+                className={`relative flex flex-col gap-10 p-6 transition-all duration-700 motion-reduce:transition-none sm:gap-12 sm:p-8 md:min-h-[34rem] md:justify-between md:gap-8 md:p-10 ${surface} ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}
               >
                 <span className="absolute right-6 top-6 grid size-8 place-items-center bg-still-cream/10 text-[10px] sm:right-8 sm:top-8 sm:size-9 sm:text-xs md:right-10 md:top-10">{number}</span>
                 <Icon aria-hidden="true" className="size-16 stroke-[1.1] sm:size-20 md:size-28" />
@@ -201,16 +212,12 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="studio" className="landing-section landing-cta relative isolate flex min-h-[72svh] items-center justify-center overflow-hidden bg-still-ink text-still-cream">
-        <video className="absolute inset-0 z-0 size-full object-cover" autoPlay muted loop playsInline aria-hidden="true">
-          <source src={ctaVideoUrl} />
-        </video>
+      <section id="studio" className="landing-section relative isolate flex min-h-[72svh] items-center justify-center overflow-hidden bg-still-ink text-still-cream">
+        <BackgroundVideo src={ctaVideoUrl} />
         <div aria-hidden="true" className="absolute inset-0 z-0 bg-still-ink/50" />
         <div className="relative z-10 flex flex-col items-center gap-8 px-5 text-center sm:gap-10">
           <h2 className="max-w-5xl font-heading text-5xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">Ready to get organized?</h2>
-          <button type="button" onClick={openLogin} className="inline-flex min-h-12 items-center justify-center gap-2 bg-still-cream px-7 py-3 font-medium text-still-ink transition-colors hover:bg-still-sand">
-            Sign in <ArrowUpRight className="size-4" />
-          </button>
+          <LandingButton onClick={openLogin} className="min-h-12 justify-center px-7 py-3">Sign in</LandingButton>
         </div>
       </section>
 
@@ -236,14 +243,7 @@ function LandingPage() {
             Our project manager naps through stand-up, judges every task title, and still has fewer overdue tasks than the humans. Somehow, every project stays on track when this much professional supervision is involved.
           </p>
 
-          <button
-            type="button"
-            onClick={openLogin}
-            className="mt-7 flex items-center gap-2 bg-still-ink px-3 py-2 text-sm font-medium text-still-cream"
-          >
-            Give the cat a task
-            <ArrowUpRight className="size-4" />
-          </button>
+          <LandingButton variant="dark" onClick={openLogin} className="mt-7 flex px-3 py-2 text-sm hover:bg-still-ink">Give the cat a task</LandingButton>
         </div>
       </section>
 
@@ -251,58 +251,57 @@ function LandingPage() {
       <footer aria-label="Site footer" className="landing-footer relative flex min-h-[82svh] flex-col justify-between overflow-hidden bg-still-terracotta text-still-cream">
         <div className="relative z-10 flex items-start justify-between gap-6">
           <a href="#top" className="font-heading text-xl tracking-tight text-still-ink sm:text-2xl">TASK MANAGER<span className="ml-2 inline-block size-2 rounded-full bg-studio-blue align-middle" /></a>
-          <button type="button" onClick={openLogin} className="inline-flex items-center gap-2 bg-still-ink px-3 py-2 text-xs font-medium text-still-cream transition-colors hover:bg-still-ink-secondary sm:px-4 sm:text-sm">Sign in <ArrowUpRight className="size-4" /></button>
+          <LandingButton variant="dark" onClick={openLogin} className="px-3 py-2 text-xs sm:px-4 sm:text-sm">Sign in</LandingButton>
         </div>
 
         <div className="relative z-10 grid gap-9 py-16 sm:grid-cols-2 sm:gap-8 sm:py-20 lg:grid-cols-3 lg:py-24">
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">1</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Explore</span></p>
+            <FooterHeading number="1" label="Explore" />
             <nav aria-label="Explore" className="grid justify-items-start gap-1">
-              <a href="#ideas" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Features</a>
-              <a href="#flow" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">How it works</a>
-              <a href="#studio" className="font-sans text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Get started</a>
+              <a href="#ideas" className={footerLink}>Features</a>
+              <a href="#flow" className={footerLink}>How it works</a>
+              <a href="#studio" className={footerLink}>Get started</a>
             </nav>
           </div>
 
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">2</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Your workspace</span></p>
+            <FooterHeading number="2" label="Your workspace" />
             <nav aria-label="Workspace" className="grid justify-items-start gap-1">
-              <button type="button" onClick={openLogin} className="font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Plan tasks</button>
-              <button type="button" onClick={openLogin} className="font-sans text-left text-2xl tracking-tight transition-opacity hover:opacity-70 sm:text-3xl">Track progress</button>
+              <LandingButton variant="link" arrow={false} onClick={openLogin} className={footerLink}>Plan tasks</LandingButton>
+              <LandingButton variant="link" arrow={false} onClick={openLogin} className={footerLink}>Track progress</LandingButton>
             </nav>
           </div>
 
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-still-cream/90"><span className="grid size-7 place-items-center bg-still-cream/15">3</span><span className="rounded-full bg-still-cream/15 px-3 py-1.5">Say hello</span></p>
+            <FooterHeading number="3" label="Say hello" />
             <p className="max-w-sm font-sans text-2xl leading-tight tracking-tight sm:text-3xl">Ready to get your team organized?</p>
-            <button type="button" onClick={openLogin} className="mt-5 inline-flex items-center gap-2 border-b border-still-cream/60 pb-1 text-sm font-medium transition-opacity hover:opacity-70">Open your workspace <ArrowUpRight className="size-4" /></button>
+            <LandingButton variant="link" onClick={openLogin} className="mt-5 border-b border-still-cream/60 pb-1 text-sm font-medium">Open your workspace</LandingButton>
           </div>
         </div>
 
         <div className="pointer-events-none relative w-full overflow-hidden" aria-hidden="true">
           <div className="flex w-max animate-marquee whitespace-nowrap font-heading text-[clamp(5.5rem,20vw,20rem)] leading-[0.72] tracking-[-0.07em] text-still-cream motion-reduce:animate-none">
-            <span className="pr-[0.25em]">TASK MANAGER</span>
-            <span className="pr-[0.25em]">TASK MANAGER</span>
+            {[1, 2].map((n) => <span key={n} className="pr-[0.25em]">TASK MANAGER</span>)}
           </div>
         </div>
 
         <div className="relative z-10 mt-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-still-cream/25 pt-4 text-xs text-still-cream/90 sm:text-sm">
-          <span>© {new Date().getFullYear()} Task Manager</span>
+          <span>© {year} Task Manager</span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="#top" className="transition-opacity hover:opacity-70">Back to top</a>
-            <button type="button" onClick={openLogin} className="transition-opacity hover:opacity-70">Sign in</button>
+            <LandingButton variant="link" arrow={false} onClick={openLogin}>Sign in</LandingButton>
           </div>
         </div>
       </footer>
 
-      <Dialog open={loginOpen} onOpenChange={handleLoginOpenChange}>
-        <DialogContent className={isMobileViewport
+      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+        <DialogContent className={isMobile
           ? 'login-mobile-dialog overflow-hidden rounded-sm border-0 bg-transparent p-0 shadow-none'
           : 'login-dialog fixed top-1/2 left-1/2 z-50 h-[min(88dvh,52rem)] w-[min(94vw,72rem)] max-w-none -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-sm border-0 bg-transparent p-0 shadow-none'}>
           <DialogTitle className="sr-only">Sign in to Task Manager</DialogTitle>
-          <LoginPanel layout={isMobileViewport ? 'mobile' : 'desktop'} onSuccess={() => {
+          <LoginPanel mobile={isMobile} onSuccess={() => {
             setLoginOpen(false)
-            navigate('/dashboard', { replace: true })
+            navigate(redirectTo, { replace: true })
           }} />
         </DialogContent>
       </Dialog>

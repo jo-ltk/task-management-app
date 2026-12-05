@@ -31,7 +31,7 @@ export const assignTaskSchema = z.strictObject({ assigneeId: assigneeSchema });
 export const taskStatusBodySchema = z.strictObject({ status: taskStatusSchema });
 export const taskPriorityBodySchema = z.strictObject({ priority: taskPrioritySchema });
 
-/** Move a task to `position` (zero-based) inside the `status` column. */
+// position is zero-based inside the status column.
 export const moveTaskSchema = z.strictObject({
   status: taskStatusSchema,
   position: z.number().int().min(0),

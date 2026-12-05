@@ -1,5 +1,7 @@
 export function formatDate(value: string) {
-  return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  // A due date like "2026-12-20" has no time, so read it as a local date instead of UTC midnight.
+  const date = value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value)
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export function formatDateTime(value: string) {
