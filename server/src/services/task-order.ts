@@ -57,10 +57,12 @@ export async function applyColumnOrder(
 
   const ids = changed.map((row) => row.id);
 
-  // Phase 1: move changed rows to unique negative positions so phase 2 cannot
-  // collide with a value that is about to be replaced.
+  // Phase 1: move changed rows above every position in use so phase 2 cannot
+  // collide with a value that is about to be replaced. (Not negative: the
+  // tasks table has CHECK (position >= 0).)
+  const offset = Math.max(0, ...current.map((row) => row.position)) + current.length + 1;
   await tx.$executeRaw`
-    UPDATE ${table("tasks")} SET position = -position - 1
+    UPDATE ${table("tasks")} SET position = position + ${offset}
     WHERE id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})`;
 
   // Phase 2: write the final positions (and status, for tasks that changed column).
