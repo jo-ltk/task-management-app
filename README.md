@@ -1,97 +1,174 @@
-# Task Management
+# Task Management App
 
-A task management application built with React (Vite + TypeScript) and a Node.js / Express / TypeScript API.
+## Project overview
+
+A project and task management app for teams. Administrators manage users, projects, and project membership. Project members create and manage tasks on an ordered Kanban board, with updates shared in real time.
+
+## Features
+
+- Email and password login, profile management, and logout
+- Admin and User roles with server-side role and project permission checks
+- Project creation and management, including member management (Admin)
+- Task creation, editing, assignment, status and priority changes, and deletion
+- Task search, filtering, and sorting
+- Drag-and-drop task movement and ordering, saved to PostgreSQL
+- Real-time task and project membership events with Socket.IO
+- Responsive layouts in the frontend, including mobile task cards and a horizontally scrollable Kanban board
+
+## Technology stack
+
+- Frontend: React 19, TypeScript, Vite, React Router, Tailwind CSS, Radix UI, dnd-kit, Socket.IO client
+- Backend: Node.js, Express 5, TypeScript, Zod, Socket.IO
+- Data: PostgreSQL, Prisma ORM and migrations
+- Authentication: JSON Web Tokens and bcryptjs
+- Checks: oxlint, TypeScript, Vitest, Supertest
 
 ## Project structure
 
+```text
+client/          React frontend, Vite configuration, and frontend dependencies
+server/          Express API, Prisma schema/migrations/seed, and backend tests
+postman/         Postman API collection
+design-reference/Static design reference
+README.md        Setup and project documentation
+AI_PROMPTS.md    AI-assisted assignment prompt history status
+ASSIGNMENT_COMPLIANCE.md Evidence, authorship limits, and verification results
 ```
-client/   React + Vite + TypeScript frontend
-server/   Express + TypeScript backend
-postman/  Postman collection for testing the API
+
+Backend routes call controllers for HTTP input/output and services for business logic and permissions. The frontend keeps shared session and app state in `client/src/context/AppProvider.tsx`.
+
+## Prerequisites
+
+- Node.js 20 or newer and npm
+- PostgreSQL database
+- Git
+
+## Installation and setup
+
+Clone the repository:
+
+```bash
+git clone https://github.com/jo-ltk/task-management-app.git
+cd task-management-app
 ```
 
-## Requirements
-
-- Node.js 20+
-- npm
-
-## Getting started
-
-### Backend
-
-Express + TypeScript + PostgreSQL (Prisma ORM) + Socket.IO.
+Configure the backend first. Create `server/.env` from `server/.env.example`; fill in the database connection values, a random JWT secret of at least 32 characters, and the initial administrator details. See [Environment variables](#environment-variables).
 
 ```bash
 cd server
-cp .env.example .env      # fill in DATABASE_URL, DIRECT_URL, JWT_SECRET, SEED_ADMIN_*
-npm install               # also generates the Prisma client
-npm run db:migrate        # apply migrations
-npm run db:seed           # create the first admin (and demo data if SEED_DEMO_DATA=true)
+npm ci
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-The API runs on `http://localhost:5000` by default.
-
-| Variable | Description | Default |
-| -------- | ----------- | ------- |
-| `PORT` | Port the API listens on | `5000` |
-| `NODE_ENV` | Runtime environment | `development` |
-| `CLIENT_URL` | Allowed CORS origins (comma separated) | `http://localhost:5173` |
-| `DATABASE_URL` | PostgreSQL connection used by the app | required |
-| `DIRECT_URL` | Direct/session connection used for migrations | `DATABASE_URL` |
-| `TEST_DATABASE_URL`, `TEST_DIRECT_URL` | Test database, must use a separate schema (`?schema=test`) | required for tests |
-| `JWT_SECRET` | Token signing secret, at least 32 characters | required |
-| `JWT_EXPIRES_IN` | Token lifetime | `1d` |
-| `BCRYPT_ROUNDS` | Password hashing cost | `12` |
-| `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | First admin account for `db:seed` | |
-| `SEED_DEMO_DATA`, `SEED_DEMO_PASSWORD` | Optional demo data matching the frontend mocks | `false` |
-
-Scripts:
-
-| Script | Description |
-| ------ | ----------- |
-| `npm run dev` | Watch mode |
-| `npm run build` / `npm start` | Compile to `dist/` and run it |
-| `npm run typecheck` | TypeScript check (source, tests, seed) |
-| `npm run lint` | oxlint |
-| `npm test` | Vitest + Supertest + Socket.IO tests against the test schema |
-| `npm run db:migrate` | Apply migrations (`prisma migrate deploy`) |
-| `npm run db:migrate:dev` | Create a new migration after changing `prisma/schema.prisma` |
-| `npm run db:status` / `npm run db:check` | Migration status / check the database matches the schema |
-| `npm run db:seed` | Seed the first admin |
-
-Server structure (`server/src`): `routes/` → `controllers/` (parse input) → `services/`
-(business rules and permissions) → Prisma (`lib/prisma.ts`). Also `middleware/` (auth, errors),
-`validation/` (zod schemas), `socket/` (Socket.IO), `types/`, `utils/`.
-
-### Frontend
+The API listens on `http://localhost:5000` by default. Keep it running. In a second terminal, install and start the frontend:
 
 ```bash
 cd client
-npm install
+npm ci
 npm run dev
 ```
 
-The app runs on `http://localhost:5173`. Requests to `/api` and the Socket.IO connection
-(`/socket.io`) are proxied to the backend (override the target with `API_PROXY_TARGET` in
-`client/.env`). For a build served separately from the API, set `VITE_API_URL`
-(e.g. `https://api.example.com/api`).
+Open `http://localhost:5173`. Vite proxies `/api` and `/socket.io` to `http://localhost:5000` by default. Set `API_PROXY_TARGET` in `client/.env` if the backend is at a different address. For a separately hosted frontend, configure `VITE_API_URL` to the backend API base URL, including `/api`.
 
-Sign in with the admin account from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`. The admin can
-then create users, projects and members from the app. Board changes made by other users show
-up live, and the bell menu shows notifications for new tasks, assignments and project changes.
-Tasks support optional due dates and sorting by due date, priority, created date, or title.
+## Environment variables
 
-Frontend structure (`client/src`): `api/` (one module per resource), `context/AppProvider.tsx`
-(session, data loading, Socket.IO), `pages/`, `components/`, `lib/`, `types/`.
+Copy the tracked example files and replace placeholders locally. Never commit `.env` files or real credentials.
 
-## API
+### Backend (`server/.env`)
 
-Full reference, including permissions and Socket.IO events: [`server/API.md`](server/API.md).
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | API port; defaults to `5000` |
+| `NODE_ENV` | Runtime environment |
+| `CLIENT_URL` | Comma-separated allowed frontend origins; defaults to `http://localhost:5173` |
+| `DATABASE_URL` | PostgreSQL connection used by the application |
+| `DIRECT_URL` | PostgreSQL connection used by Prisma migrations; falls back to `DATABASE_URL` |
+| `TEST_DATABASE_URL` | Isolated PostgreSQL test connection; use a separate `test` schema |
+| `TEST_DIRECT_URL` | Direct connection for the isolated test schema |
+| `JWT_SECRET` | Random signing secret of at least 32 characters |
+| `JWT_EXPIRES_IN` | Token lifetime; defaults to `1d` |
+| `BCRYPT_ROUNDS` | Password hashing cost; defaults to `12` |
+| `SEED_ADMIN_NAME` | Initial administrator display name |
+| `SEED_ADMIN_EMAIL` | Initial administrator email |
+| `SEED_ADMIN_PASSWORD` | Initial administrator password (at least 8 characters) |
+| `SEED_DEMO_DATA` | Set to `true` to add the demo users, projects, and tasks when seeding |
+| `SEED_DEMO_PASSWORD` | Password for demo accounts when demo data is enabled |
 
-### Testing with Postman
+For a Supabase PostgreSQL database, the example file describes the pooler connection formats expected by this Prisma setup. Use your provider's current connection details without placing them in source files.
 
-Import `postman/task-management.postman_collection.json` into Postman. Set the collection
-variables `adminEmail` and `adminPassword` to your seeded admin, then run the collection from
-the top: **Login** saves the token, and the create requests save the new ids for the requests
-after them. The **Cleanup** folder removes what the run created.
+### Frontend (`client/.env`)
+
+| Variable | Purpose |
+| --- | --- |
+| `API_PROXY_TARGET` | Backend origin for the Vite development proxy; defaults to `http://localhost:5000` |
+| `VITE_API_URL` | Optional API base URL for a separately served frontend; defaults to `/api` |
+
+## Database setup
+
+Create a PostgreSQL database and set `DATABASE_URL` and, when needed, `DIRECT_URL` in `server/.env`. Apply the checked-in migrations and create the first admin:
+
+```bash
+cd server
+npm run db:migrate
+npm run db:seed
+```
+
+`npm run db:migrate` runs `prisma migrate deploy`. `npm run db:seed` requires `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`; the seed script has no default admin credentials. Demo data is optional and is only seeded when `SEED_DEMO_DATA=true` and `SEED_DEMO_PASSWORD` is configured. For schema checks, use `npm run db:status` and `npm run db:check`.
+
+## Demo login
+
+No live demo account or credentials are documented or verified. The first admin is created from the values you configure in `server/.env`. Optional demo accounts are created only when demo seeding is explicitly enabled. The login screen can fill a demo email, but the user must enter the configured password.
+
+## API documentation
+
+The API is mounted under `/api`; its complete endpoint, request, response, and permission reference is in [server/API.md](server/API.md). Routes include:
+
+- `POST /auth/login`, `GET /auth/me`, `PATCH /auth/me`, `POST /auth/logout`
+- `/users`: list, create, read, update, role/status changes, and delete (Admin)
+- `/projects`: list/read, create/update/delete (Admin for mutations), and project member operations
+- `/tasks`: list/read/create/update, assignment, priority/status changes, move/reorder, and delete
+- `GET /health`: public health information
+
+## Real-time events
+
+Socket.IO clients authenticate with the same JWT as the API. The server emits `task:created`, `task:updated`, `task:deleted`, `task:assigned`, `task:status_changed`, `task:reordered`, `project:member_added`, and `project:member_removed`. Payloads and room behavior are documented in [server/API.md](server/API.md#socketio). Clients do not send application events.
+
+## Roles and permissions
+
+- **Admin:** manage users and roles, create and manage projects and members, and access all projects and tasks.
+- **User:** access projects they belong to; create tasks in those projects; edit tasks they created or are assigned to; change task status and order in member projects; delete tasks they created.
+
+The API enforces permissions on the server. Task assignment is limited to active project members. See the detailed matrix in [server/API.md](server/API.md#roles-and-permissions).
+
+## Responsive design
+
+The frontend includes responsive layout breakpoints, mobile task cards, mobile navigation, and a horizontally scrollable Kanban board. This describes the implementation; no device-by-device visual test results are recorded here.
+
+## Testing and checks
+
+Run these commands from the relevant directory:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Frontend TypeScript and production build | `cd client && npm run build` | Passed; Vite reported a large-chunk warning |
+| Frontend lint | `cd client && npm run lint` | Completed with React lint warnings |
+| Backend TypeScript | `cd server && npm run typecheck` | Passed |
+| Backend lint | `cd server && npm run lint` | Passed |
+| Backend production build | `cd server && npm run build` | Passed |
+| Backend tests | `cd server && npm test` | Could not start tests: Prisma migration setup failed against the configured isolated test schema; no tests ran |
+| Migration status | `cd server && npm run db:status` | Passed; database reported up to date |
+| Schema validation | `cd server && npm run db:check` | Passed; no schema difference detected |
+
+The frontend has no test script in its package manifest. Backend tests use Vitest, Supertest, and Socket.IO tests. Configure `TEST_DATABASE_URL` and `TEST_DIRECT_URL` to an isolated test schema before running them; the setup clears that schema.
+
+See [ASSIGNMENT_COMPLIANCE.md](ASSIGNMENT_COMPLIANCE.md) for the requirement-by-requirement status and the authorship evidence limits.
+
+## Deployment
+
+No hosted frontend or backend URL or deployment configuration is recorded in this repository. The local development URLs and production API configuration are described above.
+
+## Author
+
+Joel Thomas / [jo-ltk](https://github.com/jo-ltk)
