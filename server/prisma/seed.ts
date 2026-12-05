@@ -2,9 +2,9 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/prisma";
 import { config } from "../src/config";
 
-// Seeds the first admin account from environment variables (no default
-// credentials). Set SEED_DEMO_DATA=true to also add the demo users, projects
-// and tasks the frontend mock data uses, all with SEED_DEMO_PASSWORD.
+// Creates the first admin from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD (there are no
+// default credentials). With SEED_DEMO_DATA=true it also adds demo users, projects
+// and tasks. Demo users all get SEED_DEMO_PASSWORD.
 
 function required(name: string): string {
   const value = process.env[name];
@@ -48,9 +48,9 @@ const demoProjects = [
   { key: "api", name: "API Platform", description: "Public API, docs and developer tooling.", members: ["u3", "u4", "u5"] },
 ];
 
-type Status = "todo" | "in_progress" | "completed";
-type Priority = "low" | "medium" | "high";
-const demoTasks: [project: string, title: string, description: string, status: Status, priority: Priority, assignee: string | null][] = [
+// [project, title, description, status, priority, assignee]
+type DemoTask = [string, string, string, "todo" | "in_progress" | "completed", "low" | "medium" | "high", string | null];
+const demoTasks: DemoTask[] = [
   ["website", "Design landing page hero", "Explore three hero layouts and pick one with the team.", "todo", "high", "u2"],
   ["website", "Write onboarding copy", "Short, friendly copy for the three onboarding steps.", "todo", "low", "u3"],
   ["website", "Set up analytics events", "Track sign-ups, pricing views and CTA clicks.", "todo", "medium", "u4"],
@@ -98,11 +98,12 @@ async function seedDemoData(adminId: string) {
     projectIds[project.key] = saved.id;
   }
 
-  const positions = new Map<string, number>();
+  // Next free position in each project + status column.
+  const nextPosition: Record<string, number> = {};
   for (const [project, title, description, status, priority, assignee] of demoTasks) {
     const column = `${project}:${status}`;
-    const position = positions.get(column) ?? 0;
-    positions.set(column, position + 1);
+    const position = nextPosition[column] ?? 0;
+    nextPosition[column] = position + 1;
     await prisma.task.create({
       data: {
         title,
@@ -121,7 +122,9 @@ async function seedDemoData(adminId: string) {
 
 async function main() {
   const admin = await seedAdmin();
-  if (process.env.SEED_DEMO_DATA === "true") await seedDemoData(admin.id);
+  if (process.env.SEED_DEMO_DATA === "true") {
+    await seedDemoData(admin.id);
+  }
 }
 
 main()
