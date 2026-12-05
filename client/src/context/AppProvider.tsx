@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { arrayMove } from '@dnd-kit/sortable'
 import { io } from 'socket.io-client'
+import { toast } from 'sonner'
 import * as authApi from '@/api/auth'
 import { errorMessage, getToken, setToken, setUnauthorizedHandler, socketUrl } from '@/api/client'
 import * as projectsApi from '@/api/projects'
 import * as tasksApi from '@/api/tasks'
 import * as usersApi from '@/api/users'
 import { newId } from '@/lib/format'
-import { statuses } from '@/lib/task-options'
+import { statusLabels, statuses } from '@/lib/task-options'
 import type { Notification } from '@/types/notification'
 import type { Project, ProjectMember } from '@/types/project'
 import type { Task, TaskPosition, TaskStatus } from '@/types/task'
@@ -139,6 +140,7 @@ function AppProvider({ children }: { children: ReactNode }) {
   }
 
   const notify = useCallback((message: string) => {
+    toast(message)
     setNotifications((current) =>
       [{ id: newId('n'), message, createdAt: new Date().toISOString(), read: false }, ...current].slice(0, 50),
     )
@@ -307,7 +309,9 @@ function AppProvider({ children }: { children: ReactNode }) {
       setActionError(null)
       await action()
     } catch (error) {
-      setActionError(errorMessage(error))
+      const message = errorMessage(error)
+      setActionError(message)
+      toast.error(message)
     }
   }
 
@@ -334,6 +338,7 @@ function AppProvider({ children }: { children: ReactNode }) {
       const { token, user } = await authApi.login(email.trim(), password)
       setToken(token, remember)
       setCurrentUser(user)
+      toast.success(`Welcome back, ${user.name.split(' ')[0]}`)
     },
     logout: async () => {
       try {
@@ -342,6 +347,7 @@ function AppProvider({ children }: { children: ReactNode }) {
         // The session is cleared locally either way.
       }
       clearSession()
+      toast('Signed out')
     },
     updateProfile: async (values) => {
       if (!currentUser) return
@@ -350,6 +356,7 @@ function AppProvider({ children }: { children: ReactNode }) {
       if (values.email.toLowerCase() !== currentUser.email) changes.email = values.email
       if (Object.keys(changes).length === 0) return
       replaceUser(await authApi.updateMe(changes))
+      toast.success('Profile updated')
     },
 
     users,
@@ -373,6 +380,7 @@ function AppProvider({ children }: { children: ReactNode }) {
       const task = await tasksApi.createTask(values)
       markOwn(task.id)
       setTasks((current) => upsertTask(current, task))
+      toast.success('Task created', { description: task.title })
     },
     updateTask: async (taskId, values) => {
       const task = tasks.find((item) => item.id === taskId)
@@ -388,17 +396,21 @@ function AppProvider({ children }: { children: ReactNode }) {
       markOwn(taskId)
       const updated = await tasksApi.updateTask(taskId, changes)
       setTasks((current) => upsertTask(current, updated))
+      toast.success('Task updated', { description: updated.title })
     },
     changeTaskStatus: (taskId, status) =>
       run(async () => {
         markOwn(taskId)
         const updated = await tasksApi.changeStatus(taskId, status)
         setTasks((current) => upsertTask(current, updated))
+        toast.success(`Moved to ${statusLabels[updated.status]}`, { description: updated.title })
       }),
     deleteTask: (taskId) =>
       run(async () => {
+        const title = tasks.find((task) => task.id === taskId)?.title
         await tasksApi.deleteTask(taskId)
         setTasks((current) => current.filter((task) => task.id !== taskId))
+        toast.success('Task deleted', { description: title })
       }),
 
     startMove: (taskId) => {
@@ -427,9 +439,15 @@ function AppProvider({ children }: { children: ReactNode }) {
       markOwn(activeId)
       tasksApi
         .moveTask(activeId, task.status, position)
-        .then(({ task: saved, positions }) => setTasks((current) => applyPositions(upsertTask(current, saved), positions)))
+        .then(({ task: saved, positions }) => {
+          setTasks((current) => applyPositions(upsertTask(current, saved), positions))
+          if (!start || start.status !== saved.status) {
+            toast.success(`Moved to ${statusLabels[saved.status]}`, { description: saved.title })
+          }
+        })
         .catch((error: unknown) => {
           setActionError(errorMessage(error))
+          toast.error(errorMessage(error))
           void reloadProjectTasks(task.projectId).catch(() => undefined)
         })
     },
@@ -442,15 +460,19 @@ function AppProvider({ children }: { children: ReactNode }) {
       const project = await projectsApi.createProject(values)
       setProjects((current) => [...current, project])
       setSelectedProjectId(project.id)
+      toast.success('Project created', { description: project.name })
       return project
     },
     updateProject: async (projectId, values) => {
       const project = await projectsApi.updateProject(projectId, values)
       setProjects((current) => current.map((item) => (item.id === projectId ? project : item)))
+      toast.success('Project updated', { description: project.name })
     },
     deleteProject: (projectId) =>
       run(async () => {
+        const name = projects.find((project) => project.id === projectId)?.name
         await projectsApi.deleteProject(projectId)
+        toast.success('Project deleted', { description: name })
         setProjects((current) => current.filter((project) => project.id !== projectId))
         setTasks((current) => current.filter((task) => task.projectId !== projectId))
       }),
@@ -465,10 +487,13 @@ function AppProvider({ children }: { children: ReactNode }) {
           ),
         )
         setUsers((current) => addUserIfMissing(current, memberToUser(member)))
+        toast.success(`${member.name} added to the project`)
       }),
     removeMember: (projectId, memberId) =>
       run(async () => {
         await projectsApi.removeMember(projectId, memberId)
+        const removedName = users.find((item) => item.id === memberId)?.name ?? 'Member'
+        toast.success(`${removedName} removed from the project`)
         setProjects((current) =>
           current.map((project) =>
             project.id === projectId
@@ -487,6 +512,7 @@ function AppProvider({ children }: { children: ReactNode }) {
     addUser: async (values) => {
       const user = await usersApi.createUser(values)
       setUsers((current) => [...current, user])
+      toast.success('User added', { description: user.name })
     },
     updateUser: async (targetId, values) => {
       const user = users.find((item) => item.id === targetId)
@@ -497,15 +523,21 @@ function AppProvider({ children }: { children: ReactNode }) {
       if (values.password) changes.password = values.password
       if (Object.keys(changes).length > 0) replaceUser(await usersApi.updateUser(targetId, changes))
       if (values.role !== user.role) replaceUser(await usersApi.changeRole(targetId, values.role))
+      toast.success('User updated', { description: values.name })
     },
     changeUserRole: (targetId, nextRole) =>
       run(async () => {
-        replaceUser(await usersApi.changeRole(targetId, nextRole))
+        const updated = await usersApi.changeRole(targetId, nextRole)
+        replaceUser(updated)
+        toast.success(`${updated.name} is now ${nextRole === 'admin' ? 'an admin' : 'a user'}`)
       }),
     toggleUserActive: (targetId) =>
       run(async () => {
         const user = users.find((item) => item.id === targetId)
-        if (user) replaceUser(await usersApi.changeStatus(targetId, !user.isActive))
+        if (!user) return
+        const updated = await usersApi.changeStatus(targetId, !user.isActive)
+        replaceUser(updated)
+        toast.success(`${updated.name} ${updated.isActive ? 'activated' : 'deactivated'}`)
       }),
 
     markNotificationRead: (notificationId) => {
